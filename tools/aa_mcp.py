@@ -78,6 +78,7 @@ from aa_lib import (  # noqa: E402
     read_opening_table,
     read_sheet_index,
     read_sheet_set,
+    read_sheet_page,
     create_opening,
     create_corner_window,
     create_room,
@@ -106,7 +107,7 @@ from aa_lib import (  # noqa: E402
     wall_data,
 )
 
-SERVER_INFO = {"name": "cadcraft-arch", "version": "1.0.64"}
+SERVER_INFO = {"name": "cadcraft-arch", "version": "1.0.65"}
 PROTOCOL_VERSION = "2024-11-05"
 
 
@@ -771,6 +772,12 @@ TOOLS: list[dict[str, Any]] = [
                 "drawn": {"type": "string", "description": "制图"},
                 "check": {"type": "string", "description": "审核"},
                 "unit": {"type": "string", "description": "单位"},
+                "notes": {"type": "array", "items": {"type": "string"},
+                          "description": "设计说明段落；会排在内框左上角"},
+                "signatures": {"type": "array", "items": {"type": "string"},
+                               "description": "会签栏行：\"专业,签名,日期\"；可多行"},
+                "show": {"type": "string",
+                         "description": "只回读已建图幅（给图幅编号）"},
             },
             "required": ["path"],
         },
@@ -791,6 +798,8 @@ TOOLS: list[dict[str, Any]] = [
                 "drawn": {"type": "string"},
                 "check": {"type": "string"},
                 "unit": {"type": "string"},
+                "notes": {"type": "array", "items": {"type": "string"}},
+                "signatures": {"type": "array", "items": {"type": "string"}},
             },
             "required": ["path", "id"],
         },
@@ -1400,6 +1409,9 @@ TOOLS: list[dict[str, Any]] = [
                 "outdir": {"type": "string", "description": "输出目录"},
                 "fmt": {"type": "string", "enum": ["png", "svg", "pdf"], "default": "png"},
                 "prefix": {"type": "string", "description": "文件名前缀，如 建施"},
+                "merge_pdf": {"type": "boolean", "default": False,
+                              "description": "逐张 PDF 合并成一册（需 fmt=pdf；依赖 pypdf）"},
+                "pdf_out": {"type": "string", "description": "合并 PDF 输出路径"},
             },
             "required": ["path", "id", "outdir"],
         },
@@ -1779,7 +1791,8 @@ def call_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
 
     if name == "aa_export_set":
         return export_sheet_set(_session(path), a["id"], a["outdir"],
-                                a.get("fmt", "png"), a.get("prefix", ""))
+                                a.get("fmt", "png"), a.get("prefix", ""),
+                                bool(a.get("merge_pdf", False)), a.get("pdf_out"))
 
     if name == "aa_batch":
         return aa_batch(path, a["ops"], bool(a.get("rollback", True)))
@@ -2027,6 +2040,8 @@ def call_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
 
     if name == "aa_sheet":
         s = _session(path)
+        if a.get("show"):
+            return {"ok": True, **read_sheet_page(s, a["show"])}
         return {"ok": True, **create_sheet(
             s, a.get("id", "S001") or "S001", a.get("size", "A3"),
             _num(a["scale"], "scale") if a.get("scale") else None,
@@ -2035,12 +2050,14 @@ def call_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
             a.get("number", "") or "", a.get("date", "") or "",
             a.get("design", "") or "", a.get("drawn", "") or "",
             a.get("check", "") or "", a.get("unit", "") or "",
-            _num(a.get("margin", 1500), "margin"))}
+            _num(a.get("margin", 1500), "margin"),
+            a.get("notes") or [], a.get("signatures") or [])}
 
     if name == "aa_set_sheet":
         s = _session(path)
         fields = {k: a[k] for k in ("project", "drawing", "number", "date",
-                                    "design", "drawn", "check", "unit") if k in a}
+                                    "design", "drawn", "check", "unit",
+                                    "notes", "signatures") if k in a}
         return {"ok": True, **set_sheet(s, a["id"], **fields)}
 
     if name == "aa_export":

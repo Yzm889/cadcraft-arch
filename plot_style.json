@@ -1,0 +1,35 @@
+{
+  "min_mm": 0.20,
+  "layers": {
+    "AA-AXIS": 0.15,
+    "AA-AXISTEXT": 0.15,
+    "AA-WALL": 0.35,
+    "AA-OPENING": 0.18,
+    "AA-ROOM": 0.18,
+    "AA-DIM": 0.15,
+    "AA-BORDER": 0.15,
+    "AA-FRAME": 0.70,
+    "AA-TITLE": 0.25,
+    "AA-TABLE": 0.18,
+    "AA-NAME": 0.25,
+    "AA-COLUMN": 0.35,
+    "AA-STEP": 0.18,
+    "AA-STAIR": 0.18,
+    "AA-STAIR-ARROW": 0.18,
+    "AA-STAIR-TEXT": 0.18,
+    "AA-STAIR-BREAK": 0.18,
+    "AA-ROOF": 0.25,
+    "AA-ROOF-ARROW": 0.18,
+    "AA-ELEV": 0.35,
+    "AA-ELEV-DETAIL": 0.18,
+    "AA-ELEVATOR": 0.18
+  },
+  "colors": {
+    "1": 0.15,
+    "2": 0.18,
+    "3": 0.15,
+    "4": 0.18,
+    "7": 0.35,
+    "8": 0.35
+  }
+}

@@ -17,8 +17,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: 安装纯测试可选依赖
+        run: python -m pip install --upgrade pypdf
       - name: 语法编译（tools + tests）
         run: python -m compileall -q tools tests
+      - name: 纯几何/属性测试（不依赖 CADCraft）
+        run: python tests/test_pure.py
       - name: MCP 自检（工具表与数量）
         run: python tools/aa_mcp.py --selftest
       - name: 版本一致性（README 现状 vs SERVER_INFO）

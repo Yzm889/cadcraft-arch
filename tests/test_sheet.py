@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from aa_lib import (  # noqa: E402
     CadError, Session, block_geometry, create_room, create_sheet, create_wall, draw_table,
-    export, set_sheet, sheet_layout, sheet_window, LAYERS,
+    export, read_sheet_page, set_sheet, sheet_layout, sheet_window, LAYERS,
 )
 
 OUT = ROOT / "samples"
@@ -109,6 +109,26 @@ def main() -> int:
     png = export(s, OUT / "test_sheet.png", win)
     pdf = export(s, OUT / "test_sheet.pdf", win)
     assert png["bytes"] > 2048 and pdf["bytes"] > 2048, (png, pdf)
+
+    # 8) 设计说明页 + 会签栏：文字可回读，图面线数增加，改标题栏后说明不丢
+    notes = ["本工程为幼儿园教学楼，建筑面积按各层平面计。",
+             "所有门窗洞口尺寸以门窗表为准。"]
+    signs = ["建筑,严,2026-11-25", "结构,李,2026-11-25"]
+    page = create_sheet(s, "S004", "A3", 100, at=(0.0, -50000.0),
+                        project="说明页", drawing="设计说明", number="建施-00",
+                        notes=notes, signatures=signs)
+    assert page["notes"] == notes and page["signatures"] == [x.split(",") for x in signs], page
+    assert page["lines"] > 18, page
+    geom = block_geometry(path, "AA_SHEET_S004")
+    texts = [g["text"] for g in geom if g["type"] == "TEXT"]
+    for want in ("设计说明", notes[0], notes[1], "建筑", "结构"):
+        assert want in texts, (want, texts)
+    back = read_sheet_page(s, "S004")
+    assert back["notes"] == notes, back
+    assert [x["role"] for x in back["signatures"]] == ["建筑", "结构"], back
+    set_sheet(s, "S004", drawing="设计说明（修订）")
+    back2 = read_sheet_page(s, "S004")
+    assert back2["drawing"] == "设计说明（修订）" and back2["notes"] == notes, back2
 
     print("PASS test_sheet (lines=%d, texts=%d, png=%dB, pdf=%dB)"
           % (res["lines"], res["texts"], png["bytes"], pdf["bytes"]))

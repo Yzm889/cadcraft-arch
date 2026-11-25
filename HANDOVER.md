@@ -1,9 +1,9 @@
 # cadcraft-arch 交接文档
 
-> 交接日期：2026-11-25（按 v1.0.64 状态修订；2026-11-25 增补自动合角句柄补丁与 M-OPEN 转角窗；首版为同日早间的 v1.0.60 交接）
+> 交接日期：2026-11-25（按 v1.0.65 状态修订；2026-11-25 增补低内存回归、设计说明页/会签栏、多页 PDF 与打印线宽表；首版为同日早间的 v1.0.60 交接）
 > 项目：`cadcraft-arch`（MIT）—— 面向 CADCraft 的自研建筑智能绘图插件
 > 当前分支：`main`；远端：`git@github.com:Yzm889/cadcraft-arch.git`
-> 当前状态：v1.0.64 本地已提交；tags `v1.0.62`、`v1.0.63` 已推送，`v1.0.64` 待推送；工作区除低内存工具改动外已还原测试样例；62 个测试文件；新增转角窗与相邻 combo/mcp 用例已过，全量 62/62 已于 2026-11-25 用低内存串行 runner 跑完（见 §1.5）。
+> 当前状态：v1.0.65 本地待提交；tags `v1.0.62`、`v1.0.63` 已推送，`v1.0.64` 本地已打；工作区已还原测试样例；63 个测试文件；全量 62/62 已用低内存串行 runner 跑完（v1.0.64 基线，v1.0.65 待补跑，见 §1.5/§1.6）。
 > 适用对象：接手开发的新同事 / 新 AI 代理 / 换 CAD 平台后的迁移负责人
 
 ---
@@ -11,7 +11,7 @@
 ## 0. 先看这三句
 
 1. **这是自研项目，不是天正二次开发**：只实现建筑绘图通用行为，不读取/复刻天正私有对象、ARX/BRX、菜单或模板。
-2. **当前生产入口是 CLI + MCP，不是 GUI**：`tools/aa_cmd.py` 60+ 子命令，`tools/aa_mcp.py` 62 个 MCP 工具；图形界面只有本地确认面板。
+2. **当前生产入口是 CLI + MCP，不是 GUI**：`tools/aa_cmd.py` 60+ 子命令，`tools/aa_mcp.py` 63 个 MCP 工具；图形界面只有本地确认面板。
 3. **工作节奏已经定型**：先写 `tests/test_*.py`（红）→ 实现 `aa_lib` + `lisp` + CLI + MCP（绿）→ 全量回归 → commit → push → 打 tag。2026-11-24 一天里按这个节奏落了四笔（见 §1.5）。
 
 ---
@@ -20,15 +20,15 @@
 
 | 项 | 值 |
 |---|---|
-| README 版本 | **v1.0.64**（M-OPEN 转角窗 + 组合门窗/带形窗 + rescale 房间重建修复 + M-DIM + M-VERT） |
-| MCP `SERVER_INFO` 版本 | **1.0.64**（与 README 一致；`tests/test_mcp.py` 与 `tools/check_version.py` 双闸，漂移直接红） |
-| 测试文件 | **62 个**（`tests/test_*.py`），全量约 12 分钟 |
+| README 版本 | **v1.0.65**（M-OPEN 转角窗 + 设计说明页/会签栏 + 多页 PDF + plot_style + rescale 修复 + M-DIM + M-VERT） |
+| MCP `SERVER_INFO` 版本 | **1.0.65**（与 README 一致；`tests/test_mcp.py` 与 `tools/check_version.py` 双闸，漂移直接红） |
+| 测试文件 | **63 个**（`tests/test_*.py`），全量约 12 分钟；新增 `test_pure.py` 不依赖 CLI |
 | MCP 工具 | **63 个** = 60 原子 + 3 事务编排（batch/checkpoint/restore） |
 | 标准图层 | **22 个**（含电梯层 `AA-ELEVATOR`） |
 | CADCraft | 0.20.1（`cadcraft-cli`） |
-| Python | 3.11.9，仅标准库（无第三方依赖；Pillow 可选） |
-| tags | `v1.0.62`、`v1.0.63`（已推送）；`v1.0.64` 待推送 |
-| 最近提交 | 本轮 v1.0.64 转角窗提交；上一笔文档 `ed0ac3e` |
+| Python | 3.11.9；标准库 + 可选 Pillow（PNG 补粗）/ pypdf（多页 PDF 合并） |
+| tags | `v1.0.62`、`v1.0.63`（已推送）；`v1.0.64` 本地已打（指向 `5719631`）；`v1.0.65` 待提交/打 tag |
+| 最近提交 | `4c8ce88` 低内存 runner；v1.0.65 功能提交待落 |
 | 交付图 | `deliverables/幼儿园教学楼/00–05`（受保护，`git status -- deliverables` 为空） |
 
 ### 1.1 已完成的大块
@@ -79,6 +79,14 @@
 - 2026-11-25 实测：页面文件 `C:\pagefile.sys` 当前 20000 MB / 峰值 793 MB；提交额度 35.2 GB（可用 22.5 GB）；C 盘空闲 84.7 GB；页面文件够用，**未执行 `-Apply`**。
 - 两个 `.ps1` 必须以 **UTF-8 with BOM** 保存，否则 Windows PowerShell 5.1 会把中文按 ANSI 解码并出现语法解析错误；已修正本地文件。
 - 全量结果：62 个 RUN 全部有 PASS，`FAIL_COUNT=0`；测试生成的 `samples/test_*` 已用 `git checkout -- samples` 还原，`deliverables/幼儿园教学楼/00–05` 未改。
+
+### 1.6 2026-11-25 增补（v1.0.65：成册与产品化）
+
+- 设计说明页 + 会签栏：`create_sheet` 增加可选 `notes` / `signatures`，在标题栏上方画会签栏、内框左上角排设计说明；`AA_NOTES` / `AA_SIGN` 可回读。CLI `sheet --note/--notes-file --signature --show`；MCP `aa_sheet` 同名可选字段，`set_sheet` 会保留说明与签名。
+- 多页 PDF：`export_sheet_set(..., merge_pdf=True, pdf_out=...)` 按图纸目录顺序合并；CLI `export-set --merge-pdf --pdf-out`；MCP `aa_export_set` 同名字段。依赖 `pypdf`，未装时明确报错，不静默降级。
+- 打印线宽表：根目录 `plot_style.json` 可按图层/颜色覆盖打印线宽，PNG 补粗读取它；`load_plot_style` 对坏数据拒绝。
+- CI：`.github/workflows/ci.yml` 增加 `tests/test_pure.py`（不依赖 cadcraft-cli），并安装 pypdf；纯测试覆盖图幅几何、说明归一化、折行、线宽表、PDF 合并。
+- 测试：新增 `tests/test_pure.py`；`tests/test_sheet.py` 增加说明页/会签栏/回读/改标题栏保留；`tests/test_sheetset.py` 增加多页 PDF（无 pypdf 时打印跳过原因）。
 
 
 ---
@@ -154,7 +162,7 @@ cadcraft-arch/
 ├─ tools/
 │  ├─ aa_lib.py          # 核心：Session、几何算法、全部 create_*、audit/reconcile/verify
 │  ├─ aa_cmd.py          # CLI 入口（60+ 子命令）
-│  ├─ aa_mcp.py          # MCP stdio 服务器（62 工具）
+│  ├─ aa_mcp.py          # MCP stdio 服务器（63 工具）
 │  ├─ check_version.py   # README 现状版本 == SERVER_INFO（CI 与 test_mcp 共用）
 │  ├─ build_integration.py # 集成样板生成器（可复现）
 │  ├─ panel_server.py    # 本地确认面板
@@ -166,7 +174,7 @@ cadcraft-arch/
 │  ├─ aa_elevator.lisp   # 电梯 10 LINE
 │  ├─ aa_ramp.lisp       # 坡道 6/8 LINE + 箭头 + 注字
 │  └─ aa_balcony.lisp    # 阳台 6 LINE
-├─ tests/                # 62 个逐文件验收（先测试后实现的产物）
+├─ tests/                # 63 个逐文件验收（先测试后实现的产物）
 ├─ docs/
 │  ├─ spec-M-VERT-电梯坡道阳台.md   # M-VERT 规格（§13 C1 定稿）
 │  ├─ T30-M-VERT-1-电梯实测记录.md  # T30 行为证据
@@ -292,7 +300,7 @@ python tools/build_integration.py
 
 ### 8.1 测试规模
 
-62 个文件，覆盖：轴网/墙/门窗/组合门窗/转角窗（M-OPEN）/房间/标注/尺寸标注补齐（M-DIM）/rescale 房间重建/楼梯/电梯/坡道/阳台/屋顶/总平面/详图/图框/质量门禁/MCP/事务回滚。
+63 个文件，覆盖：轴网/墙/门窗/组合门窗/转角窗（M-OPEN）/房间/标注/尺寸标注补齐（M-DIM）/rescale 房间重建/楼梯/电梯/坡道/阳台/屋顶/总平面/详图/图框/设计说明页/多页 PDF/打印线宽/质量门禁/MCP/事务回滚。
 
 ### 8.2 推荐跑法
 
@@ -421,7 +429,7 @@ Get-ChildItem tests\test_*.py | ForEach-Object { python $_.FullName; if ($LASTEX
 - [ ] 读本文件 §5.5 / §8.4 / §10（本轮机制、工具坑、功能口径）
 - [ ] 跑 `python tests\test_wall_auto_corner.py` 和 `python tools\build_integration.py`
 - [ ] 确认集成样板 `audit.count=0 / errors=0 / warning_count=0 / corner_gap=0`
-- [ ] 跑全量回归 62 个文件（约 12 分钟），确认 0 失败
+- [ ] 跑全量回归 63 个文件（约 12 分钟），确认 0 失败
 - [ ] `git checkout -- samples/` 还原测试改写的样例
 - [ ] 确认 `git status --short -- deliverables` 为空
 - [ ] 确认无 `.bak` / `.restore.tmp`

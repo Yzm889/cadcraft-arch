@@ -6777,6 +6777,57 @@ def _title_cells() -> list[dict[str, Any]]:
     ]
 
 
+def _sheet_notes(value: str | Sequence[str] | None) -> list[str]:
+    """设计说明按行归一化：接受字符串（可有换行）或字符串序列。"""
+    if value is None:
+        return []
+    raw = value.splitlines() if isinstance(value, str) else list(value)
+    return [str(x).strip() for x in raw if str(x).strip()]
+
+
+def _sheet_signatures(value: Sequence[Any] | None) -> list[tuple[str, str, str]]:
+    """会签栏行归一化：字符串 `专业,签名,日期`、三元组或 dict。"""
+    if not value:
+        return []
+    out: list[tuple[str, str, str]] = []
+    for item in value:
+        if isinstance(item, str):
+            sep = "~" if ("~" in item and "," not in item) else ","
+            parts = [x.strip() for x in item.split(sep)]
+            parts += [""] * (3 - len(parts))
+            row = (parts[0], parts[1], parts[2])
+        elif isinstance(item, dict):
+            row = (str(item.get("role", "") or "").strip(),
+                   str(item.get("name", "") or "").strip(),
+                   str(item.get("date", "") or "").strip())
+        else:
+            parts = list(item) + [""] * (3 - len(item))
+            row = tuple(str(x).strip() for x in parts[:3])
+        if row[0] or row[1] or row[2]:
+            out.append(row)
+    return out
+
+
+def _wrap_text(text: str, width: float, height: float) -> list[str]:
+    """按估算字宽折行；中文按字高、西文按 0.55 字高。"""
+    text = str(text).replace("\r", "")
+    out: list[str] = []
+    for para in text.split("\n"):
+        if not para:
+            out.append("")
+            continue
+        line = ""
+        for ch in para:
+            trial = line + ch
+            if line and _text_w(trial, height) > width:
+                out.append(line)
+                line = ch
+            else:
+                line = trial
+        out.append(line)
+    return out
+
+
 def sheet_layout(size: str = "A3", scale: float = 100.0) -> dict[str, Any]:
     """图框几何参数（全部换算到模型单位，即图纸 mm × 比例分母）。"""
     size = size.upper()
@@ -6818,6 +6869,8 @@ def create_sheet(
     check: str = "",
     unit: str = "",
     pad: float = 1500.0,
+    notes: str | Sequence[str] | None = None,
+    signatures: Sequence[Any] | None = None,
 ) -> dict[str, Any]:
     """图框 + 标题栏：按 GB/T 14689 幅面绘制，标题栏按 GB/T 10609.1 简化为 9 格。
 
@@ -6826,6 +6879,8 @@ def create_sheet(
     at = 内框左下角（模型坐标）。不给则按图形外廓自动居中排图；
     图形超出内框时报错，提示换大图幅或调小比例。
     """
+    notes_lines = _sheet_notes(notes)
+    signature_rows = _sheet_signatures(signatures)
     if scale is None:
         scale = drawing_scale(session)
     size_text = str(size).strip().upper()
@@ -6932,6 +6987,55 @@ def create_sheet(
         py = cy + (cell["h"] * s - hgt) / 2.0 + ((1.5 * s) if cell["label"] else 0.0)
         texts.append(((px, py), val, LAYERS["title"], hgt))
 
+    # 会签栏：贴标题栏上方，专业 / 签名 / 日期 三列；没有签名行时不动图面。
+    sign_top = ty0 + th
+    if signature_rows:
+        row_h = 8.0 * s
+        sign_w = 120.0 * s
+        sx1 = tx0 + tw
+        sx0 = max(ix, sx1 - sign_w)
+        sy0 = ty0 + th
+        sign_h = row_h * len(signature_rows)
+        if sy0 + sign_h > iy + ih + 0.5:
+            raise CadError("会签栏放不进内框：请换大图幅或减少签名行")
+        rect(sx0, sy0, sx1, sy0 + sign_h, LAYERS["title"])
+        for i in range(1, len(signature_rows)):
+            y = sy0 + i * row_h
+            segs.append(((sx0, y), (sx1, y), LAYERS["title"]))
+        for x in (40.0, 85.0):
+            segs.append(((sx0 + x * s, sy0), (sx0 + x * s, sy0 + sign_h),
+                         LAYERS["title"]))
+        for i, (role, name, date) in enumerate(signature_rows):
+            base = sy0 + (len(signature_rows) - i - 1) * row_h + 2.2 * s
+            for dx, val in ((2.0, role), (42.0, name), (87.0, date)):
+                if val:
+                    texts.append(((sx0 + dx * s, base), val, LAYERS["title"], 3.0 * s))
+        sign_top = sy0 + sign_h
+
+    # 设计说明：内框左上角起排，标题 7mm、正文 4mm、行距 6.5mm；不压标题栏/会签栏。
+    if notes_lines:
+        margin = 8.0 * s
+        x = ix + margin
+        top = iy + ih - margin
+        bottom = sign_top + 8.0 * s
+        heading_h = 7.0 * s
+        body_h = 4.0 * s
+        leading = 6.5 * s
+        cursor = top - heading_h
+        texts.append(((x, cursor), "设计说明", LAYERS["title"], heading_h))
+        cursor -= 5.0 * s
+        width = ix + iw - margin - x
+        for para in notes_lines:
+            for line in _wrap_text(para, width, body_h):
+                if line == "":
+                    cursor -= 3.0 * s
+                    continue
+                if cursor - body_h < bottom:
+                    raise CadError("设计说明超出图幅可用高度：请换大图幅或精简文字")
+                texts.append(((x, cursor - body_h), line, LAYERS["title"], body_h))
+                cursor -= leading
+            cursor -= 2.0 * s
+
     before = session.snapshot()
     body = []
     for p1, p2, layer in segs:
@@ -6959,6 +7063,11 @@ def create_sheet(
         ("AA_UNIT", "company", unit),
         ("AA_BIND", "binding margin", "%.1f" % SHEET_BIND),
     ]
+    if notes_lines:
+        att_defs.append(("AA_NOTES", "design notes", "@@".join(notes_lines)))
+    if signature_rows:
+        att_defs.append(("AA_SIGN", "signature rows", "@@".join(
+            "%s~%s~%s" % row for row in signature_rows)))
     att_handles = session.define_attributes(att_defs)
     att_vals = {t: v for t, _d, v in att_defs}
 
@@ -6994,6 +7103,8 @@ def create_sheet(
         "extent": ext,
         "drawing_scale": drawing_scale(session),
         "promoted": promoted[0] if promoted else None,
+        "notes": notes_lines,
+        "signatures": [list(x) for x in signature_rows],
     }
 
 
@@ -7016,10 +7127,41 @@ def set_sheet(session: Session, sheet_id: str, **fields: Any) -> dict[str, Any]:
         "drawn": attrs.get("AA_DRAWN", ""),
         "check": attrs.get("AA_CHECK", ""),
         "unit": attrs.get("AA_UNIT", ""),
+        "notes": [x for x in (attrs.get("AA_NOTES", "") or "").split("@@") if x],
+        "signatures": [x for x in (attrs.get("AA_SIGN", "") or "").split("@@") if x],
     }
     params.update({k: v for k, v in fields.items() if v is not None})
     delete_component(session, block)
     return create_sheet(session, sheet_id, **params)
+
+
+def read_sheet_page(session: Session, sheet_id: str) -> dict[str, Any]:
+    """回读图幅页：标题栏字段、设计说明行、会签栏行。"""
+    attrs = session.attributes("AA_SHEET_" + sheet_id)
+    if not attrs or attrs.get("AA_TYPE") != "SHEET":
+        raise CadError("没找到图幅 %s" % sheet_id)
+    notes = [x for x in (attrs.get("AA_NOTES", "") or "").split("@@") if x]
+    signatures = []
+    for row in (attrs.get("AA_SIGN", "") or "").split("@@"):
+        if row:
+            parts = row.split("~")
+            parts += [""] * (3 - len(parts))
+            signatures.append({"role": parts[0], "name": parts[1], "date": parts[2]})
+    return {
+        "id": attrs.get("AA_ID", sheet_id),
+        "size": attrs.get("AA_SIZE", ""),
+        "scale": float(attrs.get("AA_SCALE", "0") or 0),
+        "project": attrs.get("AA_PROJECT", ""),
+        "drawing": attrs.get("AA_DRAWING", ""),
+        "number": attrs.get("AA_NO", ""),
+        "date": attrs.get("AA_DATE", ""),
+        "design": attrs.get("AA_DESIGN", ""),
+        "drawn": attrs.get("AA_DRAWN", ""),
+        "check": attrs.get("AA_CHECK", ""),
+        "unit": attrs.get("AA_UNIT", ""),
+        "notes": notes,
+        "signatures": signatures,
+    }
 
 
 ACI_RGB = {
@@ -7029,6 +7171,45 @@ ACI_RGB = {
 }
 
 LW_MIN_MM = 0.20          # 低于这个线宽按预览的 1px 细线处理，不再加粗
+
+
+PLOT_STYLE_PATH = Path(__file__).resolve().parent.parent / "plot_style.json"
+
+
+def load_plot_style(path: str | Path | None = None) -> dict[str, Any]:
+    """读打印线宽表；不存在就返回空表（沿用图层线宽）。
+
+    文件格式：`{"layers": {"AA-WALL": 0.35, ...}, "colors": {"1": 0.15}, "min_mm": 0.2}`
+    值可以是数字，也可以是 `{"lineweight": 0.5}`。只做白名单式解析，坏数据直接报错。
+    """
+    p = Path(path) if path else PLOT_STYLE_PATH
+    if not p.exists():
+        return {"layers": {}, "colors": {}, "min_mm": LW_MIN_MM}
+    try:
+        data = json.loads(p.read_text(encoding="utf-8-sig"))
+    except Exception as exc:
+        raise CadError("打印样式读不了：%s：%s" % (p, exc)) from None
+    if not isinstance(data, dict):
+        raise CadError("打印样式顶层必须是对象：%s" % p)
+    layers: dict[str, float] = {}
+    colors: dict[str, float] = {}
+    for key, bucket in (("layers", layers), ("colors", colors)):
+        raw = data.get(key, {}) or {}
+        if not isinstance(raw, dict):
+            raise CadError("打印样式 %s 必须是对象" % key)
+        for name, val in raw.items():
+            num = val.get("lineweight") if isinstance(val, dict) else val
+            try:
+                f = float(num)
+            except (TypeError, ValueError):
+                raise CadError("打印样式 %s.%s 不是数字：%r" % (key, name, num)) from None
+            if f < 0 or f > 5:
+                raise CadError("打印样式 %s.%s 超出 0–5 mm：%s" % (key, name, f))
+            bucket[str(name)] = f
+    min_mm = float(data.get("min_mm", LW_MIN_MM))
+    if min_mm < 0:
+        raise CadError("打印样式 min_mm 不能为负")
+    return {"layers": layers, "colors": colors, "min_mm": min_mm}
 
 
 def _block_geometry_cached(path, name, cache):
@@ -7063,6 +7244,8 @@ def emphasize_lineweights(session: Session, png: str | Path, window: Sequence[fl
     px_per_mm = fit * float(scale)            # 1 mm 纸面 = scale 图纸单位
 
     table = layer_table(session.path)
+    style = load_plot_style()
+    min_mm = style["min_mm"]
     cache: dict[str, list] = {}
     thick = 0
     colored = 0
@@ -7084,12 +7267,15 @@ def emphasize_lineweights(session: Session, png: str | Path, window: Sequence[fl
         spec = table.get(lay)
         if not spec:
             continue
-        lw = float(spec["lineweight"])
+        lw = style["layers"].get(lay)
+        if lw is None:
+            lw = style["colors"].get(str(spec["color"]), spec["lineweight"])
+        lw = float(lw)
         width = max(1, int(round(lw * px_per_mm)))
         rgb = ACI_RGB.get(spec["color"], (240, 240, 240))
-        # 白线由 CLI 自己画；纸面线宽 ≥ 0.2 补粗；非白层（红轴/青门窗/黄楼梯/绿箭头）统一上色，
+        # 白线由 CLI 自己画；纸面线宽低于 min_mm 不补粗；非白层（红轴/青门窗/黄楼梯/绿箭头）统一上色，
         # 这样预览跟天正的彩色预览一致，细线也能看出层色。
-        if spec["color"] == 7 and width < 2:
+        if spec["color"] == 7 and lw < min_mm:
             continue
         world = [_insert_tf((p[0], p[1]), ref) if ref else (p[0], p[1])
                  for p in pts if p]
@@ -9076,8 +9262,37 @@ def _safe_file_stem(text: str) -> str:
     return "_".join(s.split())
 
 
+def merge_pdf_files(paths: Sequence[str | Path], out: str | Path) -> dict[str, Any]:
+    """把逐张 PDF 按给定顺序合并成一册；依赖 pypdf（可选安装）。"""
+    try:
+        from pypdf import PdfWriter  # type: ignore
+    except ImportError:
+        raise CadError("合并多页 PDF 需要 pypdf：pip install pypdf") from None
+    files = [Path(p) for p in paths]
+    if not files:
+        raise CadError("没有可合并的 PDF")
+    for p in files:
+        if not p.exists() or p.stat().st_size < 256:
+            raise CadError("PDF 缺失或异常：%s" % p)
+    writer = PdfWriter()
+    try:
+        for p in files:
+            writer.append(str(p))
+        out = Path(out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with out.open("wb") as f:
+            writer.write(f)
+    finally:
+        writer.close()
+    if not out.exists() or out.stat().st_size < 256:
+        raise CadError("合并 PDF 产物异常：%s" % out)
+    return {"path": str(out), "bytes": out.stat().st_size, "pages": len(files)}
+
+
 def export_sheet_set(session: Session, set_id: str, outdir: str | Path,
-                     fmt: str = "png", prefix: str = "") -> dict[str, Any]:
+                     fmt: str = "png", prefix: str = "",
+                     merge_pdf: bool = False,
+                     pdf_out: str | Path | None = None) -> dict[str, Any]:
     """按图纸集批量出图：一张图幅一个文件，命名 `图号 图名.扩展名`。
 
     图幅窗口取 `sheet_window`（外框含 5% 余量）；每张出完立刻校验产物存在且 > 2KB，
@@ -9101,8 +9316,16 @@ def export_sheet_set(session: Session, set_id: str, outdir: str | Path,
                            % (len(files), st["count"], it["no"], out.name, exc))
         files.append({"no": it["no"], "name": it["name"], "sheet": it["sheet"],
                       "path": str(out), "bytes": res["bytes"]})
+    merged = None
+    if merge_pdf:
+        if fmt != "pdf":
+            raise CadError("合并 PDF 需要 --fmt pdf（当前 %s）" % fmt)
+        target = Path(pdf_out) if pdf_out else out_dir / (
+            "%s.pdf" % (prefix or set_id))
+        merged = merge_pdf_files([f["path"] for f in files], target)
     return {"ok": True, "set": set_id, "count": len(files),
-            "outdir": str(out_dir), "format": fmt, "files": files}
+            "outdir": str(out_dir), "format": fmt, "files": files,
+            "merged": merged}
 
 
 # ---------------- 参数变更重绘（v0.4） ----------------

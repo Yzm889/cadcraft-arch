@@ -85,6 +85,19 @@ def main() -> int:
     names = sorted(Path(f["path"]).name for f in res["files"])
     assert names == ["建施-01_一层平面图.png", "建施-02_门窗大样.png"], names
 
+    # 多页 PDF：逐张出图后按目录顺序合并成一册
+    try:
+        from pypdf import PdfReader
+    except ImportError:
+        print("PASS test_sheetset (多页 PDF 跳过：无 pypdf)")
+    else:
+        pdf = export_sheet_set(s, "SS1", outdir, fmt="pdf",
+                               merge_pdf=True, pdf_out=outdir / "学校样例.pdf")
+        assert pdf["merged"]["pages"] == 2, pdf
+        assert len(PdfReader(str(outdir / "学校样例.pdf")).pages) == 2
+        assert Path(pdf["merged"]["path"]).exists(), pdf
+        print("多页 PDF: 2 页合并 -> 学校样例.pdf")
+
     # 登记校验：图号重复 / 图幅被占用 / 图幅不存在 / 空集 / 集合编号重复
     cases = [
         ("图号重复", [{"no": "建施-01", "name": "x", "sheet": "S001"},

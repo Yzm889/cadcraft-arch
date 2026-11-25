@@ -45,6 +45,7 @@ from aa_lib import (  # noqa: E402
     export_sheet_set,
     read_sheet_index,
     read_sheet_set,
+    read_sheet_page,
     create_title_mark,
     create_north_arrow,
     create_site,
@@ -713,6 +714,14 @@ def main(argv: list[str] | None = None) -> int:
     p_sheet.add_argument("--drawn", default="")
     p_sheet.add_argument("--check", default="")
     p_sheet.add_argument("--unit", default="")
+    p_sheet.add_argument("--note", action="append", default=[],
+                         help="设计说明一行；可重复，按顺序排版")
+    p_sheet.add_argument("--notes-file", default=None,
+                         help="设计说明文本文件（UTF-8，一行一段）")
+    p_sheet.add_argument("--signature", action="append", default=[],
+                         help='会签栏一行："专业,签名,日期"；可重复')
+    p_sheet.add_argument("--show", default=None,
+                         help="只回读已建图幅（给图幅编号）")
 
     p_setsheet = sub.add_parser("set-sheet", help="改标题栏内容（保持图幅与位置重画）")
     p_setsheet.add_argument("path")
@@ -749,6 +758,9 @@ def main(argv: list[str] | None = None) -> int:
     p_expset.add_argument("--outdir", required=True, help="输出目录")
     p_expset.add_argument("--fmt", default="png", choices=["png", "svg", "pdf"])
     p_expset.add_argument("--prefix", default="", help="文件名前缀（如 建施）")
+    p_expset.add_argument("--merge-pdf", action="store_true",
+                          help="逐张 PDF 合并成一册（需 --fmt pdf；依赖 pypdf）")
+    p_expset.add_argument("--pdf-out", default=None, help="合并 PDF 输出路径")
 
     p_copyfloor = sub.add_parser("copy-floor",
                                  help="整层复制：源层的墙/门窗/房间按偏移复制到目标层，层号自动改写")
@@ -1247,11 +1259,19 @@ def main(argv: list[str] | None = None) -> int:
                 exterior_only=not args.all_walls,
                 locate=args.locate, thickness=args.thickness, coords=args.coords)})
         elif args.cmd == "sheet":
-            emit({"ok": True, **create_sheet(
-                session, args.id, args.size, args.scale,
-                _pt(args.at) if args.at else None,
-                args.project, args.drawing, args.number, args.date,
-                args.design, args.drawn, args.check, args.unit, args.margin)})
+            if args.show:
+                emit({"ok": True, **read_sheet_page(session, args.show)})
+            else:
+                notes = list(args.note)
+                if args.notes_file:
+                    notes += Path(args.notes_file).read_text(
+                        encoding="utf-8-sig").splitlines()
+                emit({"ok": True, **create_sheet(
+                    session, args.id, args.size, args.scale,
+                    _pt(args.at) if args.at else None,
+                    args.project, args.drawing, args.number, args.date,
+                    args.design, args.drawn, args.check, args.unit, args.margin,
+                    notes, args.signature)})
         elif args.cmd == "set-sheet":
             emit({"ok": True, **set_sheet(
                 session, args.id,
@@ -1288,7 +1308,8 @@ def main(argv: list[str] | None = None) -> int:
                 emit(create_sheet_index(session, args.id, args.table, _pt(args.at),
                                         args.title, args.note))
         elif args.cmd == "export-set":
-            emit(export_sheet_set(session, args.id, args.outdir, args.fmt, args.prefix))
+            emit(export_sheet_set(session, args.id, args.outdir, args.fmt, args.prefix,
+                                  args.merge_pdf, args.pdf_out))
         elif args.cmd == "copy-floor":
             off = [float(v) for v in args.offset.split(",")]
             emit(copy_floor(session, args.src_floor, args.dst_floor, off, args.prefix))
