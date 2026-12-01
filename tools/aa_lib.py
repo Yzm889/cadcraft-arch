@@ -289,10 +289,21 @@ class Session:
     def __init__(self, path: str | Path, cli: str | None = None):
         self.path = Path(path)
         self.cli = find_cli(cli)
+        # 句柄缓存：lisp() 在同一次 CLI 事务里顺带读一遍 entities，
+        # 让随后的 new_handles / snapshot 不必再起进程。任何别的命令都会让它失效。
+        self._handles: set[str] | None = None
 
     # ---------- 底层 ----------
 
     def _exec(self, argv: Sequence[str]) -> RunResult:
+        self._handles = None
+        if os.environ.get("AA_CLI_TRACE"):
+            ids = [str(argv[i + 1]).split(" ", 1)[0]
+                   for i, a in enumerate(argv) if a == "--cmd" and i + 1 < len(argv)]
+            import sys as _sys
+            caller = _sys._getframe(1).f_code.co_name
+            print("[cli] %s %s %s" % (argv[1] if len(argv) > 1 else "-",
+                                      ",".join(ids) if ids else "-", caller))
         proc = subprocess.run(
             [self.cli, *argv],
             capture_output=True,
@@ -345,10 +356,13 @@ class Session:
                       "elevator", "sheet", "title", "table")
         )
         payload = loads + sets + code
-        res = self.run([("lisp", {"code": payload})], save=True)
-        last = res.last()
+        res = self.run([("lisp", {"code": payload}), ("entities", {"limit": 10000})],
+                       save=True)
+        last = res.data[0] if res.data else {}
         if last.get("error"):
             raise CadError("LISP 执行失败：%s" % last["error"])
+        if len(res.data) > 1:
+            self._handles = {e["handle"] for e in res.data[1].get("entities", [])}
         value = str(last.get("value", ""))
         # prin1 会给字符串结果加引号，这里去掉外层引号
         if len(value) >= 2 and value.startswith('"') and value.endswith('"'):
@@ -583,21 +597,35 @@ class Session:
         return json.loads(proc.stdout)
 
     def entities(self, **filters: Any) -> dict[str, Any]:
+        if os.environ.get("AA_CLI_TRACE"):
+            import sys as _sys
+            print("[ent] %s" % _sys._getframe(1).f_code.co_name)
         params = {"limit": 10000}
         params.update(filters)
         return self.run([("entities", params)]).last()
 
     def snapshot(self) -> set[str]:
-        """当前模型空间全部句柄快照，用于差分定位新建图元。"""
+        """当前模型空间全部句柄快照，用于差分定位新建图元。
+
+        lisp() 会顺带刷新缓存；若上次操作就是 lisp，这里直接复用，不再另起进程。
+        """
+        if self._handles is not None:
+            return set(self._handles)
         return {e["handle"] for e in self.entities().get("entities", [])}
 
     def new_handles(self, before: set[str]) -> list[str]:
         """返回本次新建的句柄，按创建顺序（HANDLE 递增）排列。"""
-        after = {e["handle"] for e in self.entities().get("entities", [])}
+        if self._handles is not None:
+            after = self._handles
+        else:
+            after = {e["handle"] for e in self.entities().get("entities", [])}
         fresh = after - before
         return sorted(fresh, key=lambda h: int(h, 16))
 
     def references(self) -> list[dict[str, Any]]:
+        if os.environ.get("AA_CLI_TRACE"):
+            import sys as _sys
+            print("[ref] %s" % _sys._getframe(1).f_code.co_name)
         return self.entities(type="INSERT").get("entities", [])
 
     def reference(self, block: str) -> dict[str, Any] | None:
