@@ -147,40 +147,87 @@ def mem_line(m: dict[str, int]) -> str:
                m.get("avail_virtual"), m.get("total_virtual")))
 
 
-def check_memory(min_avail_mb: int) -> bool:
+def job_peak_mb(job) -> int:
+    """读 Job Object 的峰值提交量（MB）；读不到返回 0。"""
+    if job is None or os.name != "nt":
+        return 0
+    info = JOBOBJECT_EXTENDED_LIMIT_INFORMATION()
+    ok = ctypes.windll.kernel32.QueryInformationJobObject(
+        job, JobObjectExtendedLimitInformation, ctypes.byref(info), ctypes.sizeof(info), None
+    )
+    if not ok:
+        return 0
+    return int(info.PeakJobMemoryUsed // (1024 * 1024))
+
+
+def check_memory(min_avail_mb: int, wait_seconds: float = 0.0) -> bool:
+    """低于安全线时先等待可提交额度回升（最多 wait_seconds 秒），仍不够才停。"""
     if os.name != "nt":
         return True
     m = win_memory()
     print("MEM  " + mem_line(m))
-    if m["avail_pagefile"] < min_avail_mb:
-        print("ABORT 可提交额度只剩 %d MB，低于安全线 %d MB；先重启或加大页面文件，别硬跑。"
-              % (m["avail_pagefile"], min_avail_mb))
-        return False
     if m["total_pagefile"] - m["total_phys"] < 4096:
         print("WARN 页面文件约 %d MB，偏小；16GB 机器建议系统管理或固定 24–32GB。"
               % max(0, m["total_pagefile"] - m["total_phys"]))
-    return True
+    if m["avail_pagefile"] >= min_avail_mb:
+        return True
+    if wait_seconds <= 0:
+        print("ABORT 可提交额度只剩 %d MB，低于安全线 %d MB；先重启或加大页面文件，别硬跑。"
+              % (m["avail_pagefile"], min_avail_mb))
+        return False
+    deadline = time.time() + wait_seconds
+    while time.time() < deadline:
+        print("WAIT 可提交额度 %d MB < %d MB，等 5s 再看（最多 %ds）。"
+              % (m["avail_pagefile"], min_avail_mb, int(wait_seconds)))
+        time.sleep(5)
+        m = win_memory()
+        print("MEM  " + mem_line(m))
+        if m["avail_pagefile"] >= min_avail_mb:
+            return True
+    print("ABORT 等到 %ds 仍只有 %d MB（安全线 %d MB）；别再硬跑。"
+          % (int(wait_seconds), m["avail_pagefile"], min_avail_mb))
+    return False
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="CADCraft 低内存串行回归")
     ap.add_argument("--list", action="store_true", help="只列测试文件")
-    ap.add_argument("--min-avail-mb", type=int, default=2048,
-                    help="每个用例前要求的最小可提交额度（MB，默认 2048）")
-    ap.add_argument("--job-mb", type=int, default=2048,
-                    help="每个测试树的内存硬上限（MB，默认 2048；0=不设 Job）")
+    ap.add_argument("--min-avail-mb", type=int, default=1536,
+                    help="每个用例前要求的最小可提交额度（MB，默认 1536）")
+    ap.add_argument("--job-mb", type=int, default=1536,
+                    help="每个测试树的内存硬上限（MB，默认 1536；0=不设 Job）")
     ap.add_argument("--cooldown", type=float, default=5.0,
                     help="用例之间的冷却秒数（默认 5）")
+    ap.add_argument("--wait-recover", type=float, default=180.0,
+                    help="可提交额度不足时最多等多少秒，等不到才停（默认 180；0=立刻停）")
+    ap.add_argument("--from", dest="from_name", default=None,
+                    help="从某个测试文件开始跑（断点续跑），如 test_rescale_tjunc.py")
+    ap.add_argument("--only", default=None,
+                    help="只跑匹配的文件名，逗号分隔，支持通配，如 test_sheet.py,test_*pdf*")
     ap.add_argument("--timeout", type=int, default=900, help="单用例超时秒数（默认 900）")
     ap.add_argument("--keep-going", action="store_true", help="失败后继续，不默认继续")
     ap.add_argument("--log", default=str(ROOT / "tests" / "_safe_run.log"))
     args = ap.parse_args()
 
-    if not TESTS:
+    tests = list(TESTS)
+    if args.only:
+        pats = [p.strip() for p in args.only.split(",") if p.strip()]
+        tests = [t for t in tests if any(t.match(p) or t.name == p for p in pats)]
+        if not tests:
+            print("--only 没匹配到任何测试：%s" % args.only)
+            return 1
+    if args.from_name:
+        names = [t.name for t in tests]
+        if args.from_name not in names:
+            print("--from 找不到 %s；可选：%s" % (args.from_name, ", ".join(names[:5]) + " ..."))
+            return 1
+        tests = tests[names.index(args.from_name):]
+
+    if not tests:
         print("没有 tests/test_*.py")
         return 1
     if args.list:
-        for p in TESTS:
+        for p in tests:
             print(p.relative_to(ROOT))
         return 0
     if os.name != "nt":
@@ -189,17 +236,18 @@ def main() -> int:
 
     log_path = Path(args.log)
     log_path.parent.mkdir(parents=True, exist_ok=True)
-    print("SAFE RUN  %d tests；min_avail=%d MB；job=%d MB；cooldown=%ss"
-          % (len(TESTS), args.min_avail_mb, args.job_mb, args.cooldown))
+    print("SAFE RUN  %d tests；min_avail=%d MB；job=%d MB；cooldown=%ss；wait=%ss"
+          % (len(tests), args.min_avail_mb, args.job_mb, args.cooldown, args.wait_recover))
 
     passed = 0
-    for i, test in enumerate(TESTS, 1):
-        if not check_memory(args.min_avail_mb):
+    for i, test in enumerate(tests, 1):
+        if not check_memory(args.min_avail_mb, args.wait_recover):
             print("STOP 在 %s 之前停止；已通过 %d/%d，未跑 %d。"
-                  % (test.name, passed, len(TESTS), len(TESTS) - i + 1))
+                  % (test.name, passed, len(tests), len(tests) - i + 1))
             return 3
-        print("\n[%d/%d] RUN %s" % (i, len(TESTS), test.name))
+        print("\n[%d/%d] RUN %s" % (i, len(tests), test.name))
         job = make_job(args.job_mb) if args.job_mb > 0 else None
+        peak = 0
         with log_path.open("a", encoding="utf-8", errors="replace") as lf:
             lf.write("\n===== %s =====\n" % test.name)
             proc = subprocess.Popen(
@@ -217,7 +265,10 @@ def main() -> int:
                 proc.wait()
                 rc = -999
             finally:
+                peak = job_peak_mb(job)
                 close_job(job)
+        if peak:
+            print("PEAK %s 峰值 %d MB" % (test.name, peak))
         if rc == 0:
             passed += 1
             print("PASS %s" % test.name)
@@ -226,11 +277,11 @@ def main() -> int:
             if rc in (0xC0000017, -1073741801, 3221225495):
                 print("这通常是提交内存不足，不是断言失败。先重启/加大页面文件。")
             if not args.keep_going:
-                print("STOP 首个失败即停；已通过 %d/%d。" % (passed, len(TESTS)))
+                print("STOP 首个失败即停；已通过 %d/%d。" % (passed, len(tests)))
                 return 1
         time.sleep(max(0.0, args.cooldown))
 
-    print("\nSAFE RUN PASS (%d/%d)" % (passed, len(TESTS)))
+    print("\nSAFE RUN PASS (%d/%d)" % (passed, len(tests)))
     return 0
 
 

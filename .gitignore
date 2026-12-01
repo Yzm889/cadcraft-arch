@@ -10,3 +10,4 @@ samples/*.bak
 .aa_snap/
 .panel_cache/
 tests/_safe_run.log
+samples/test_*/
