@@ -4,7 +4,7 @@
 
 让 AI 直接驱动 CADCraft 画建筑平面图：轴网、墙体、门窗、房间，全部由 AI 按指令生成，并且**每一步都经回读校验，不谎报成功**。
 
-## 现状（v1.0.65，M-OPEN 转角窗 + 设计说明页/会签栏 + 多页 PDF + 打印线宽表 + rescale 房间重建修复 + M-DIM 尺寸标注补齐 + M-VERT 电梯/坡道/阳台完成）
+## 现状（v1.0.66，收尾：教程 + 环境自检 + 可选依赖固化；功能面含 M-VERT / M-DIM / M-OPEN / 设计说明页与多页 PDF）
 
 | 功能 | 命令 | 状态 | 验收 |
 |---|---|---|---|
@@ -68,11 +68,17 @@
 | 标注比例联动 | `rescale` | 完成 | 换出图比例时按 mm 规格整批重画：轴号圈 8mm / 轴号字 3mm / 房间名 2.5mm / 门窗编号 1.8mm / 图名 5mm / 指北针 24mm，尺寸标注删掉按新字高箭头重画；实测 1:100→1:50 轴号字 300→150、圈半径 400→200；房间表/门窗表也按 2.5mm 字高重画；**房间按搜环子段边界重建（v1.0.62），带 T 接内墙的图不再失败**。属于"已画完再改比例"的补救路径，正常流程优先用 `scale` |
 | MCP 工具服务 | `aa_mcp.py` | 完成 | stdio JSON-RPC 的 MCP 服务器，共 **63 个**工具 = 60 个原子工具（与 CLI 一一对应，含 `aa_site` / `aa_roof_detail` / `aa_place` / `aa_elevator` / `aa_ramp` / `aa_balcony` / `aa_corner_opening`）+ 3 个事务编排工具（batch / checkpoint / restore，仅 MCP 暴露）；返回回读校验结果，失败 `isError=true` 且零残留 |
 
-实测环境：CADCraft 0.20.1（`cadcraft-cli`），Windows。v1.0.64 基线全量 62/62 通过；v1.0.65 新增说明页/多页 PDF 用例待补跑，纯测试已进 CI：
+实测环境：CADCraft 0.20.1（`cadcraft-cli`），Windows。v1.0.66 基线 65 个测试文件；v1.0.64 全量 62/62 已用低内存串行 runner 跑通，纯测试已进 CI。先跑环境自检：
+
+```powershell
+python tools/doctor.py   # Python / CADCraft CLI / 可选依赖 / 版本一致性；硬依赖不满足才退出 1
+```
+
+全量与按需跑法：
 
 ```powershell
 .\tools\CheckPagefile.ps1  # 只读检查页面文件/提交额度；偏小才用管理员加 -Apply，改完重启
-.\tools\RunTestsSafe.ps1  # 唯一全量入口；63 tests，单进程 + 可提交额度闸 + Job Object 内存硬上限
+.\tools\RunTestsSafe.ps1  # 唯一全量入口；65 tests，单进程 + 可提交额度闸 + Job Object 内存硬上限
 # 不要再运行 tests/run_all.py：并发启动 cadcraft-cli 会顶穿 Windows 可提交额度并拖黑桌面
 python tests/test_pure.py   # 纯几何/线宽/PDF 合并；不依赖 cadcraft-cli（CI 同款）
 python tests/test_site.py   # 总平面单项验收（库 / CLI / MCP / 拒绝用例）
@@ -572,7 +578,7 @@ v1.0.58 又修掉三处**判定本身**的缺陷——指标算错比指标缺�
 
 验收：`tests/test_dim_locate.py`、`tests/test_dim_thickness.py`、`tests/test_dim_coords.py`（链合计、落点几何、四角各一道、全在房间外、`verify`/`audit` 不添错、幂等、CLI/MCP、rescale 跟随）。
 
-**顺带发现的既有缺陷（未修）**：带 T 接内墙的图上 `rescale` 会失败——`rescale_annotations` 用整墙版 `create_room` 重建房间，拼不上含内墙的环。改动前的代码同样复现，与本次无关，记在 HANDOVER §9 #13。
+**顺带发现的既有缺陷（v1.0.62 已修）**：带 T 接内墙的图上 `rescale` 曾失败——`rescale_annotations` 用整墙版 `create_room` 重建房间，拼不上含内墙的环。v1.0.62 改为按搜环子段边界重建，`tests/test_rescale_tjunc.py` 覆盖。
 
 
 ## 实测踩到的平台约束（重要）
@@ -585,11 +591,22 @@ v1.0.58 又修掉三处**判定本身**的缺陷——指标算错比指标缺�
 4. **`insert.rotation` 入参是度、回读是弧度**，两者不可混用。
 5. **XData 不可用**：`regapp` / `entmakex` / `setxdata` / `getxdata` 全部无函数定义。
 
-## 下一步（M2 剩余 / M3）
+## 项目状态（v1.0.66 收尾）
 
-- 设计说明页 / 会签栏（验收：图幅内可排版、文字可回读）
-- 多页 PDF 合并（现在只有逐张导出）
-- M3 工程化：CI 纯算法单测（已接）、`plot_style.json`（已接）、全量回归分批与汇总报告（已接）、同图多比例边界评估（结论：暂不硬做）
+**功能面已收口**：平面/立面/剖面/详图/总平面/屋顶细部、M-VERT（电梯/坡道/阳台）、M-DIM（定位/墙厚/坐标）、M-OPEN（组合门窗/转角窗）、设计说明页与会签栏、多页 PDF、图纸集、三类检查器（audit / reconcile / verify）。
+
+**v1.0.66 收尾三件事**：
+
+1. **教程**：`docs/教程/` 6 章主线 + `tools/tour.py` 可执行示例 + `tests/test_tour.py` 防文档腐烂；
+2. **环境自检**：`tools/doctor.py`（Python / CADCraft CLI / 可选依赖 / 版本一致性）+ `tests/test_doctor.py`；
+3. **依赖固化**：核心零第三方依赖；`Pillow`（PNG 补线宽）、`pypdf`（多页合并）列入 `requirements-optional.txt`，缺失时优雅降级或明确报错。
+
+**明确不做（平台限制，不是工作量问题）**：
+
+- **真三维**：CADCraft 0.20.1 是纯 2D 引擎（457 个命令中 0 个 3D/视图/拉伸，`entmake` 仅 7 种 2D 实体，导出仅 dxf/dwg/svg/png/pdf）。做真三维等于换平台重写适配层。
+- **通用绘图 GUI**：CADCraft 自带 GUI 且提供 control channel；本项目定位是 AI 生成 + 回读校验 + 可回滚，`panel_server.py` 只做"看 + 确认 + 改属性 + 回退"，不做第二套手动画图工具栏。
+
+**远期、按需再立项**：构件库（块+属性底座已在，缺库管理/检索/参数化，约 2–4 周）、2.5D 轴测投影（复用立面投影能力，约 1–2 周）、AI 协作面板增强（约 1 周）。
 
 ## 合规声明
 

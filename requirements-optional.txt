@@ -1,0 +1,13 @@
+# cadcraft-arch 可选依赖
+#
+# 核心功能（画图、CLI、MCP、测试主体）不需要任何第三方包，只用 Python 标准库。
+# 下面两个包只在特定高级功能里用；缺了会优雅降级或给出明确报错，不影响画图。
+#
+# 安装：
+#   python -m pip install -r requirements-optional.txt
+
+# PNG 出图按图层线宽补粗（缺了仍出 PNG，只是线宽不补，相关像素断言自动跳过）
+Pillow>=9.0
+
+# export-set --merge-pdf 把逐张 PDF 合并成一册（缺了该子功能报错提示安装，其余出图正常）
+pypdf>=4.0
