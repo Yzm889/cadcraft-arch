@@ -1,0 +1,1958 @@
+{
+  "chapters": {
+    "01-quickstart": {
+      "title": "快速开始",
+      "dxf": "C:\\Users\\19891\\Desktop\\CADcraf\\cadcraft-arch\\samples\\tour\\01_quickstart.dxf"
+    },
+    "02-plan": {
+      "title": "平面构件",
+      "dxf": "C:\\Users\\19891\\Desktop\\CADcraf\\cadcraft-arch\\samples\\tour\\02_plan.dxf"
+    },
+    "03-vertical": {
+      "title": "竖向构件",
+      "dxf": "C:\\Users\\19891\\Desktop\\CADcraf\\cadcraft-arch\\samples\\tour\\03_vertical.dxf"
+    },
+    "04-dim": {
+      "title": "尺寸标注",
+      "dxf": "C:\\Users\\19891\\Desktop\\CADcraf\\cadcraft-arch\\samples\\tour\\04_dim.dxf",
+      "dims": {
+        "ok": true,
+        "dims": 20,
+        "walls": 4,
+        "openings": 2,
+        "totals": 4,
+        "layer": "AA-DIM",
+        "style": "AA-DIM",
+        "locate": 6,
+        "thickness": 4,
+        "thickness_skipped": [],
+        "coords": 4
+      }
+    },
+    "05-openings": {
+      "title": "高级门窗",
+      "dxf": "C:\\Users\\19891\\Desktop\\CADcraf\\cadcraft-arch\\samples\\tour\\05_openings.dxf"
+    },
+    "06-output": {
+      "title": "图框与出图",
+      "dxf": "C:\\Users\\19891\\Desktop\\CADcraf\\cadcraft-arch\\samples\\tour\\06_output.dxf",
+      "png": "C:\\Users\\19891\\Desktop\\CADcraf\\cadcraft-arch\\samples\\tour\\06_output.png",
+      "audit": {
+        "ok": true,
+        "issues": [],
+        "count": 0,
+        "by_kind": {},
+        "errors": 0,
+        "scale": 100.0,
+        "warnings": [
+          {
+            "kind": "sheet_underfill",
+            "level": "warn",
+            "message": "图幅利用率仅 28.9%",
+            "detail": "24×16 网格内框命中率；建议换小图幅或重排图面",
+            "handles": []
+          }
+        ],
+        "warning_count": 1,
+        "quality": {
+          "checks": 3,
+          "occupancy": 0.289,
+          "jargon": 0,
+          "corner_gap": 0
+        },
+        "corner_gap": 0
+      }
+    }
+  },
+  "steps": [
+    {
+      "chapter": "01-quickstart",
+      "ok": true,
+      "block": "AA_WALL_W001",
+      "handle": "131",
+      "length": 6000.0,
+      "angle_deg": 0.0,
+      "geom_handles": [
+        "125",
+        "126"
+      ],
+      "normalized": 1
+    },
+    {
+      "chapter": "01-quickstart",
+      "ok": true,
+      "block": "AA_WALL_W002",
+      "handle": "17C",
+      "length": 4000.0,
+      "angle_deg": 90.0000001836389,
+      "geom_handles": [
+        "170",
+        "171"
+      ],
+      "normalized": 2
+    },
+    {
+      "chapter": "01-quickstart",
+      "ok": true,
+      "block": "AA_WALL_W003",
+      "handle": "1F9",
+      "length": 6000.0,
+      "angle_deg": 179.99999979432002,
+      "geom_handles": [
+        "1ED",
+        "1EE"
+      ],
+      "normalized": 2
+    },
+    {
+      "chapter": "01-quickstart",
+      "ok": true,
+      "block": "AA_WALL_W004",
+      "handle": "276",
+      "length": 4000.0,
+      "angle_deg": -90.0000001836389,
+      "geom_handles": [
+        "26A",
+        "26B"
+      ],
+      "normalized": 3
+    },
+    {
+      "chapter": "01-quickstart",
+      "ok": true,
+      "components": [
+        {
+          "block": "AA_WALL_W002",
+          "handle": "244",
+          "at": [
+            6000.0,
+            0.0
+          ],
+          "rotation_deg": 90.0,
+          "attrs": {
+            "type": "WALL",
+            "id": "W002",
+            "thick": "240.0000",
+            "kind": "EXTERNAL",
+            "mat": "",
+            "ax1": "",
+            "ax2": "",
+            "len": "4000.0000",
+            "root": "W002",
+            "floor": "1"
+          }
+        },
+        {
+          "block": "AA_WALL_W004",
+          "handle": "2C1",
+          "at": [
+            0.0,
+            4000.0
+          ],
+          "rotation_deg": -90.0,
+          "attrs": {
+            "type": "WALL",
+            "id": "W004",
+            "thick": "240.0000",
+            "kind": "EXTERNAL",
+            "mat": "",
+            "ax1": "",
+            "ax2": "",
+            "len": "4000.0000",
+            "root": "W004",
+            "floor": "1"
+          }
+        },
+        {
+          "block": "AA_WALL_W001",
+          "handle": "2DA",
+          "at": [
+            0.0,
+            0.0
+          ],
+          "rotation_deg": 0.0,
+          "attrs": {
+            "type": "WALL",
+            "id": "W001",
+            "thick": "240.0000",
+            "kind": "EXTERNAL",
+            "mat": "",
+            "ax1": "",
+            "ax2": "",
+            "len": "6000.0000",
+            "root": "W001",
+            "floor": "1"
+          }
+        },
+        {
+          "block": "AA_WALL_W003",
+          "handle": "2F3",
+          "at": [
+            6000.0,
+            4000.0
+          ],
+          "rotation_deg": 180.0,
+          "attrs": {
+            "type": "WALL",
+            "id": "W003",
+            "thick": "240.0000",
+            "kind": "EXTERNAL",
+            "mat": "",
+            "ax1": "",
+            "ax2": "",
+            "len": "6000.0000",
+            "root": "W003",
+            "floor": "1"
+          }
+        }
+      ]
+    },
+    {
+      "chapter": "02-plan",
+      "ok": true,
+      "block": "AA_AXGRID_AX001",
+      "handle": "138",
+      "ver": "1;2",
+      "hor": "A;B",
+      "xpos": [
+        0.0,
+        6000.0
+      ],
+      "ypos": [
+        0.0,
+        4000.0
+      ],
+      "xspaces": [
+        6000.0
+      ],
+      "yspaces": [
+        4000.0
+      ],
+      "mode": "EVEN",
+      "geom_handles": [
+        "100",
+        "101",
+        "102",
+        "103",
+        "104",
+        "105",
+        "106",
+        "107",
+        "108",
+        "109",
+        "10A",
+        "10B"
+      ]
+    },
+    {
+      "chapter": "02-plan",
+      "ok": true,
+      "block": "AA_WALL_W001",
+      "handle": "16A",
+      "length": 6000.0,
+      "angle_deg": 0.0,
+      "geom_handles": [
+        "15E",
+        "15F"
+      ],
+      "normalized": 1,
+      "ax1": "1",
+      "ax2": "2"
+    },
+    {
+      "chapter": "02-plan",
+      "ok": true,
+      "block": "AA_WALL_W002",
+      "handle": "1B5",
+      "length": 4000.0,
+      "angle_deg": 90.0000001836389,
+      "geom_handles": [
+        "1A9",
+        "1AA"
+      ],
+      "normalized": 2,
+      "ax1": "A",
+      "ax2": "B"
+    },
+    {
+      "chapter": "02-plan",
+      "ok": true,
+      "block": "AA_WALL_W003",
+      "handle": "232",
+      "length": 6000.0,
+      "angle_deg": 179.99999979432002,
+      "geom_handles": [
+        "226",
+        "227"
+      ],
+      "normalized": 2,
+      "ax1": "2",
+      "ax2": "1"
+    },
+    {
+      "chapter": "02-plan",
+      "ok": true,
+      "block": "AA_WALL_W004",
+      "handle": "2AF",
+      "length": 4000.0,
+      "angle_deg": -90.0000001836389,
+      "geom_handles": [
+        "2A3",
+        "2A4"
+      ],
+      "normalized": 3,
+      "ax1": "B",
+      "ax2": "A"
+    },
+    {
+      "chapter": "02-plan",
+      "ok": true,
+      "block": "AA_OPENING_D001",
+      "handle": "357",
+      "width": 1000.0,
+      "pos": 1000.0,
+      "wall": "W001",
+      "frame": 60.0,
+      "no": "M1021",
+      "label_side": "in",
+      "hinge": 1,
+      "swing": 1,
+      "leaves": 1,
+      "doorpart": 500.0,
+      "panels": [],
+      "corner": "",
+      "geom_handles": [
+        "32D",
+        "32E",
+        "32F",
+        "330",
+        "331"
+      ]
+    },
+    {
+      "chapter": "02-plan",
+      "ok": true,
+      "block": "AA_OPENING_C001",
+      "handle": "3A3",
+      "width": 1800.0,
+      "pos": 3000.0,
+      "wall": "W003",
+      "frame": 60.0,
+      "no": "C1815",
+      "label_side": "in",
+      "hinge": 1,
+      "swing": 1,
+      "leaves": 1,
+      "doorpart": 900.0,
+      "panels": [],
+      "corner": "",
+      "geom_handles": [
+        "375",
+        "376",
+        "377",
+        "378",
+        "379",
+        "37A",
+        "37B"
+      ]
+    },
+    {
+      "chapter": "02-plan",
+      "ok": true,
+      "rings": 1,
+      "rooms": 1,
+      "created": [
+        {
+          "id": "R001",
+          "walls": [
+            "W002",
+            "W003",
+            "W004",
+            "W001"
+          ],
+          "area": 21657600.0,
+          "perimeter": 19040.0
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "chapter": "02-plan",
+      "ok": true,
+      "components": [
+        {
+          "block": "AA_AXGRID_AX001",
+          "handle": "138",
+          "at": [
+            0.0,
+            0.0
+          ],
+          "rotation_deg": 0.0,
+          "attrs": {
+            "type": "AXGRID",
+            "id": "AX001",
+            "mode": "EVEN",
+            "xcount": "2",
+            "ycount": "2",
+            "xspace": "6000.0000",
+            "yspace": "4000.0000",
+            "xspaces": "6000.0000",
+            "yspaces": "4000.0000",
+            "xpos": "0.00;6000.00",
+            "ypos": "0.00;4000.00",
+            "xstart": "0.0000",
+            "ystart": "0.0000",
+            "text_h": "300.0000",
+            "ver": "1;2",
+            "hor": "A;B"
+          }
+        },
+        {
+          "block": "AA_WALL_W002",
+          "handle": "27D",
+          "at": [
+            6000.0,
+            0.0
+          ],
+          "rotation_deg": 90.0,
+          "attrs": {
+            "type": "WALL",
+            "id": "W002",
+            "thick": "240.0000",
+            "kind": "EXTERNAL",
+            "mat": "",
+            "ax1": "A",
+            "ax2": "B",
+            "len": "4000.0000",
+            "root": "W002",
+            "floor": "1"
+          }
+        },
+        {
+          "block": "AA_WALL_W004",
+          "handle": "2FA",
+          "at": [
+            0.0,
+            4000.0
+          ],
+          "rotation_deg": -90.0,
+          "attrs": {
+            "type": "WALL",
+            "id": "W004",
+            "thick": "240.0000",
+            "kind": "EXTERNAL",
+            "mat": "",
+            "ax1": "B",
+            "ax2": "A",
+            "len": "4000.0000",
+            "root": "W004",
+            "floor": "1"
+          }
+        },
+        {
+          "block": "AA_ROOM_R001",
+          "handle": "3DB",
+          "at": [
+            0.0,
+            0.0
+          ],
+          "rotation_deg": 0.0,
+          "attrs": {
+            "type": "ROOM",
+            "id": "R001",
+            "name": "R001",
+            "area": "21657600.00",
+            "perimeter": "19040.00",
+            "walls": "W002;W003;W004;W001",
+            "pts": "5880.00,120.00;5880.00,3880.00;120.00,3880.00;120.00,120.00",
+            "area_show": "1",
+            "show_name": "1",
+            "name_h": "250.0000",
+            "area_h": "200.0000"
+          }
+        },
+        {
+          "block": "AA_OPENING_D001",
+          "handle": "49A",
+          "at": [
+            0.0,
+            0.0
+          ],
+          "rotation_deg": 0.0,
+          "attrs": {
+            "type": "OPENING",
+            "id": "D001",
+            "kind": "DOOR",
+            "width": "1000.0000",
+            "height": "2100.0000",
+            "sill": "0.0000",
+            "wallid": "W001",
+            "pos": "1000.0000",
+            "frame": "60.0000",
+            "no": "M1021",
+            "labelside": "in",
+            "label_h": "180.0000",
+            "hinge": "1",
+            "swing": "1",
+            "leaves": "1",
+            "doorpart": "500.0000"
+          }
+        },
+        {
+          "block": "AA_WALL_W001",
+          "handle": "4B7",
+          "at": [
+            0.0,
+            0.0
+          ],
+          "rotation_deg": 0.0,
+          "attrs": {
+            "type": "WALL",
+            "id": "W001",
+            "thick": "240.0000",
+            "kind": "EXTERNAL",
+            "mat": "",
+            "ax1": "1",
+            "ax2": "2",
+            "len": "6000.0000",
+            "root": "W001",
+            "floor": "1"
+          }
+        },
+        {
+          "block": "AA_OPENING_C001",
+          "handle": "4E6",
+          "at": [
+            6000.0,
+            4000.0
+          ],
+          "rotation_deg": 180.0,
+          "attrs": {
+            "type": "OPENING",
+            "id": "C001",
+            "kind": "WINDOW",
+            "width": "1800.0000",
+            "height": "1500.0000",
+            "sill": "0.0000",
+            "wallid": "W003",
+            "pos": "3000.0000",
+            "frame": "60.0000",
+            "no": "C1815",
+            "labelside": "in",
+            "label_h": "180.0000",
+            "hinge": "1",
+            "swing": "1",
+            "leaves": "1",
+            "doorpart": "900.0000"
+          }
+        },
+        {
+          "block": "AA_WALL_W003",
+          "handle": "503",
+          "at": [
+            6000.0,
+            4000.0
+          ],
+          "rotation_deg": 180.0,
+          "attrs": {
+            "type": "WALL",
+            "id": "W003",
+            "thick": "240.0000",
+            "kind": "EXTERNAL",
+            "mat": "",
+            "ax1": "2",
+            "ax2": "1",
+            "len": "6000.0000",
+            "root": "W003",
+            "floor": "1"
+          }
+        }
+      ]
+    },
+    {
+      "chapter": "03-vertical",
+      "ok": true,
+      "block": "AA_WALL_W001",
+      "handle": "131",
+      "length": 12000.0,
+      "angle_deg": 0.0,
+      "geom_handles": [
+        "125",
+        "126"
+      ],
+      "normalized": 1
+    },
+    {
+      "chapter": "03-vertical",
+      "ok": true,
+      "block": "AA_WALL_W002",
+      "handle": "17C",
+      "length": 8000.0,
+      "angle_deg": 90.0000001836389,
+      "geom_handles": [
+        "170",
+        "171"
+      ],
+      "normalized": 2
+    },
+    {
+      "chapter": "03-vertical",
+      "ok": true,
+      "block": "AA_WALL_W003",
+      "handle": "1F9",
+      "length": 12000.0,
+      "angle_deg": 179.99999979432002,
+      "geom_handles": [
+        "1ED",
+        "1EE"
+      ],
+      "normalized": 2
+    },
+    {
+      "chapter": "03-vertical",
+      "ok": true,
+      "block": "AA_WALL_W004",
+      "handle": "276",
+      "length": 8000.0,
+      "angle_deg": -90.0000001836389,
+      "geom_handles": [
+        "26A",
+        "26B"
+      ],
+      "normalized": 3
+    },
+    {
+      "chapter": "03-vertical",
+      "ok": true,
+      "block": "AA_WALL_W101",
+      "handle": "325",
+      "length": 2440.0,
+      "angle_deg": 0.0,
+      "geom_handles": [
+        "319",
+        "31A"
+      ],
+      "normalized": 1
+    },
+    {
+      "chapter": "03-vertical",
+      "ok": true,
+      "block": "AA_WALL_W102",
+      "handle": "370",
+      "length": 2440.0,
+      "angle_deg": 0.0,
+      "geom_handles": [
+        "364",
+        "365"
+      ],
+      "normalized": 1
+    },
+    {
+      "chapter": "03-vertical",
+      "ok": true,
+      "block": "AA_WALL_W103",
+      "handle": "3BB",
+      "length": 2440.0,
+      "angle_deg": 90.0000001836389,
+      "geom_handles": [
+        "3AF",
+        "3B0"
+      ],
+      "normalized": 3
+    },
+    {
+      "chapter": "03-vertical",
+      "ok": true,
+      "block": "AA_WALL_W104",
+      "handle": "46A",
+      "length": 2440.0,
+      "angle_deg": 90.0000001836389,
+      "geom_handles": [
+        "45E",
+        "45F"
+      ],
+      "normalized": 3
+    },
+    {
+      "chapter": "03-vertical",
+      "ok": true,
+      "block": "AA_ELEVATOR_EL001",
+      "handle": "524",
+      "elevator": "EL001",
+      "shaft": [
+        2200.0,
+        2200.0
+      ],
+      "car": [
+        1600.0,
+        1400.0
+      ],
+      "door": 1100.0,
+      "door_h": 2100.0,
+      "door_side": "S",
+      "cw_side": "N",
+      "cw": [
+        1280.0,
+        182.0
+      ],
+      "car_offset": 116.0,
+      "door_gap": 284.0,
+      "gap": 100.0,
+      "cw_gap": 50.0,
+      "door_wall": "W101",
+      "door_pos": 1220.0,
+      "rotation": 180.0,
+      "opening": {
+        "block": "AA_OPENING_EL001-D",
+        "handle": "54F",
+        "width": 1100.0,
+        "pos": 1220.0,
+        "wall": "W101",
+        "frame": 60.0,
+        "no": "EL001-D",
+        "label_side": "in",
+        "hinge": 1,
+        "swing": 1,
+        "leaves": 1,
+        "doorpart": 550.0,
+        "panels": [],
+        "corner": "",
+        "geom_handles": [
+          "525",
+          "526",
+          "527",
+          "528",
+          "529"
+        ]
+      },
+      "opening_handle": "54F",
+      "geom_handles": [
+        "4E8",
+        "4E9",
+        "4EA",
+        "4EB",
+        "4EC",
+        "4ED",
+        "4EE",
+        "4EF",
+        "4F0",
+        "4F1"
+      ]
+    },
+    {
+      "chapter": "03-vertical",
+      "ok": true,
+      "block": "AA_RAMP_RP001",
+      "handle": "599",
+      "ramp": "RP001",
+      "p1": [
+        -4200.0,
+        3000.0
+      ],
+      "p2": [
+        -120.0,
+        3000.0
+      ],
+      "length": 4080.0,
+      "width": 1500.0,
+      "slope": 12.0,
+      "rail": true,
+      "arrow": "UP",
+      "label": "i=1:12",
+      "angle": 0.0,
+      "warnings": [],
+      "geom_handles": [
+        "56D",
+        "56E",
+        "56F",
+        "570",
+        "571",
+        "572",
+        "573",
+        "574",
+        "575",
+        "576"
+      ]
+    },
+    {
+      "chapter": "03-vertical",
+      "ok": true,
+      "block": "AA_BALCONY_BA001",
+      "handle": "5C0",
+      "balcony": "BA001",
+      "wall": "W001",
+      "pos": 9000.0,
+      "width": 3000.0,
+      "depth": 1200.0,
+      "rail": 100.0,
+      "label": "阳台",
+      "at": [
+        9000.0,
+        120.0
+      ],
+      "outward": 1.0,
+      "angle": 0.0,
+      "warnings": [],
+      "geom_handles": [
+        "59A",
+        "59B",
+        "59C",
+        "59D",
+        "59E",
+        "59F",
+        "5A0"
+      ]
+    },
+    {
+      "chapter": "03-vertical",
+      "ok": true,
+      "components": [
+        {
+          "block": "AA_WALL_W002",
+          "handle": "244",
+          "at": [
+            12000.0,
+            0.0
+          ],
+          "rotation_deg": 90.0,
+          "attrs": {
+            "type": "WALL",
+            "id": "W002",
+            "thick": "240.0000",
+            "kind": "EXTERNAL",
+            "mat": "",
+            "ax1": "",
+            "ax2": "",
+            "len": "8000.0000",
+            "root": "W002",
+            "floor": "1"
+          }
+        },
+        {
+          "block": "AA_WALL_W004",
+          "handle": "2C1",
+          "at": [
+            0.0,
+            8000.0
+          ],
+          "rotation_deg": -90.0,
+          "attrs": {
+            "type": "WALL",
+            "id": "W004",
+            "thick": "240.0000",
+            "kind": "EXTERNAL",
+            "mat": "",
+            "ax1": "",
+            "ax2": "",
+            "len": "8000.0000",
+            "root": "W004",
+            "floor": "1"
+          }
+        },
+        {
+          "block": "AA_WALL_W001",
+          "handle": "2DA",
+          "at": [
+            0.0,
+            0.0
+          ],
+          "rotation_deg": 0.0,
+          "attrs": {
+            "type": "WALL",
+            "id": "W001",
+            "thick": "240.0000",
+            "kind": "EXTERNAL",
+            "mat": "",
+            "ax1": "",
+            "ax2": "",
+            "len": "12000.0000",
+            "root": "W001",
+            "floor": "1"
+          }
+        },
+        {
+          "block": "AA_WALL_W003",
+          "handle": "2F3",
+          "at": [
+            12000.0,
+            8000.0
+          ],
+          "rotation_deg": 180.0,
+          "attrs": {
+            "type": "WALL",
+            "id": "W003",
+            "thick": "240.0000",
+            "kind": "EXTERNAL",
+            "mat": "",
+            "ax1": "",
+            "ax2": "",
+            "len": "12000.0000",
+            "root": "W003",
+            "floor": "1"
+          }
+        },
+        {
+          "block": "AA_WALL_W103",
+          "handle": "406",
+          "at": [
+            8380.0,
+            480.0
+          ],
+          "rotation_deg": 90.0,
+          "attrs": {
+            "type": "WALL",
+            "id": "W103",
+            "thick": "240.0000",
+            "kind": "INTERNAL",
+            "mat": "",
+            "ax1": "",
+            "ax2": "",
+            "len": "2440.0000",
+            "root": "W103",
+            "floor": "1"
+          }
+        },
+        {
+          "block": "AA_WALL_W104",
+          "handle": "4B5",
+          "at": [
+            10820.0,
+            480.0
+          ],
+          "rotation_deg": 90.0,
+          "attrs": {
+            "type": "WALL",
+            "id": "W104",
+            "thick": "240.0000",
+            "kind": "INTERNAL",
+            "mat": "",
+            "ax1": "",
+            "ax2": "",
+            "len": "2440.0000",
+            "root": "W104",
+            "floor": "1"
+          }
+        },
+        {
+          "block": "AA_WALL_W102",
+          "handle": "4E7",
+          "at": [
+            8380.0,
+            2920.0
+          ],
+          "rotation_deg": 0.0,
+          "attrs": {
+            "type": "WALL",
+            "id": "W102",
+            "thick": "240.0000",
+            "kind": "INTERNAL",
+            "mat": "",
+            "ax1": "",
+            "ax2": "",
+            "len": "2440.0000",
+            "root": "W102",
+            "floor": "1"
+          }
+        },
+        {
+          "block": "AA_ELEVATOR_EL001",
+          "handle": "524",
+          "at": [
+            9600.0,
+            1700.0
+          ],
+          "rotation_deg": 180.0,
+          "attrs": {
+            "type": "ELEVATOR",
+            "id": "EL001",
+            "w": "2200.0000",
+            "d": "2200.0000",
+            "car_w": "1600.0000",
+            "car_d": "1400.0000",
+            "door": "1100.0000",
+            "height": "2100.0000",
+            "door_side": "S",
+            "cw_side": "N",
+            "cw_w": "1280.0000",
+            "cw_d": "182.0000",
+            "gap": "100.0000",
+            "cw_gap": "50.0000",
+            "door_wall": "W101",
+            "pos": "1220.0000",
+            "angle": "180.0000",
+            "atx": "9600.0000",
+            "aty": "1700.0000",
+            "floor": "1"
+          }
+        },
+        {
+          "block": "AA_OPENING_EL001-D",
+          "handle": "54F",
+          "at": [
+            8380.0,
+            480.0
+          ],
+          "rotation_deg": 0.0,
+          "attrs": {
+            "type": "OPENING",
+            "id": "EL001-D",
+            "kind": "DOOR",
+            "width": "1100.0000",
+            "height": "2100.0000",
+            "sill": "0.0000",
+            "wallid": "W101",
+            "pos": "1220.0000",
+            "frame": "60.0000",
+            "no": "EL001-D",
+            "labelside": "in",
+            "label_h": "180.0000",
+            "hinge": "1",
+            "swing": "1",
+            "leaves": "1",
+            "doorpart": "550.0000"
+          }
+        },
+        {
+          "block": "AA_WALL_W101",
+          "handle": "56C",
+          "at": [
+            8380.0,
+            480.0
+          ],
+          "rotation_deg": 0.0,
+          "attrs": {
+            "type": "WALL",
+            "id": "W101",
+            "thick": "240.0000",
+            "kind": "INTERNAL",
+            "mat": "",
+            "ax1": "",
+            "ax2": "",
+            "len": "2440.0000",
+            "root": "W101",
+            "floor": "1"
+          }
+        },
+        {
+          "block": "AA_RAMP_RP001",
+          "handle": "599",
+          "at": [
+            -4200.0,
+            3000.0
+          ],
+          "rotation_deg": 0.0,
+          "attrs": {
+            "type": "RAMP",
+            "id": "RP001",
+            "w": "1500.0000",
+            "len": "4080.0000",
+            "slope": "12.0000",
+            "angle": "0.0000",
+            "rail": "1",
+            "arrow": "UP",
+            "label": "i=1:12",
+            "atx": "-4200.0000",
+            "aty": "3000.0000",
+            "floor": "1"
+          }
+        },
+        {
+          "block": "AA_BALCONY_BA001",
+          "handle": "5C0",
+          "at": [
+            9000.0,
+            120.0
+          ],
+          "rotation_deg": 0.0,
+          "attrs": {
+            "type": "BALCONY",
+            "id": "BA001",
+            "wallid": "W001",
+            "pos": "9000.0000",
+            "w": "3000.0000",
+            "d": "1200.0000",
+            "rail": "100.0000",
+            "label": "阳台",
+            "angle": "0.0000",
+            "atx": "9000.0000",
+            "aty": "120.0000",
+            "floor": "1"
+          }
+        }
+      ]
+    },
+    {
+      "chapter": "04-dim",
+      "ok": true,
+      "block": "AA_WALL_W001",
+      "handle": "131",
+      "length": 6000.0,
+      "angle_deg": 0.0,
+      "geom_handles": [
+        "125",
+        "126"
+      ],
+      "normalized": 1
+    },
+    {
+      "chapter": "04-dim",
+      "ok": true,
+      "block": "AA_WALL_W002",
+      "handle": "17C",
+      "length": 4000.0,
+      "angle_deg": 90.0000001836389,
+      "geom_handles": [
+        "170",
+        "171"
+      ],
+      "normalized": 2
+    },
+    {
+      "chapter": "04-dim",
+      "ok": true,
+      "block": "AA_WALL_W003",
+      "handle": "1F9",
+      "length": 6000.0,
+      "angle_deg": 179.99999979432002,
+      "geom_handles": [
+        "1ED",
+        "1EE"
+      ],
+      "normalized": 2
+    },
+    {
+      "chapter": "04-dim",
+      "ok": true,
+      "block": "AA_WALL_W004",
+      "handle": "276",
+      "length": 4000.0,
+      "angle_deg": -90.0000001836389,
+      "geom_handles": [
+        "26A",
+        "26B"
+      ],
+      "normalized": 3
+    },
+    {
+      "chapter": "04-dim",
+      "ok": true,
+      "block": "AA_WALL_W005",
+      "handle": "325",
+      "length": 4000.0,
+      "angle_deg": 90.0000001836389,
+      "geom_handles": [
+        "319",
+        "31A"
+      ],
+      "normalized": 3
+    },
+    {
+      "chapter": "04-dim",
+      "ok": true,
+      "block": "AA_OPENING_D001",
+      "handle": "3D5",
+      "width": 1000.0,
+      "pos": 1000.0,
+      "wall": "W001",
+      "frame": 60.0,
+      "no": "M1021",
+      "label_side": "in",
+      "hinge": 1,
+      "swing": 1,
+      "leaves": 1,
+      "doorpart": 500.0,
+      "panels": [],
+      "corner": "",
+      "geom_handles": [
+        "3AB",
+        "3AC",
+        "3AD",
+        "3AE",
+        "3AF"
+      ]
+    },
+    {
+      "chapter": "04-dim",
+      "ok": true,
+      "block": "AA_OPENING_C001",
+      "handle": "423",
+      "width": 1500.0,
+      "pos": 2400.0,
+      "wall": "W002",
+      "frame": 60.0,
+      "no": "C1515",
+      "label_side": "in",
+      "hinge": 1,
+      "swing": 1,
+      "leaves": 1,
+      "doorpart": 750.0,
+      "panels": [],
+      "corner": "",
+      "geom_handles": [
+        "3F5",
+        "3F6",
+        "3F7",
+        "3F8",
+        "3F9",
+        "3FA",
+        "3FB"
+      ]
+    },
+    {
+      "chapter": "04-dim",
+      "ok": true,
+      "rings": 2,
+      "rooms": 2,
+      "created": [
+        {
+          "id": "R001",
+          "walls": [
+            "W004",
+            "W001",
+            "W005",
+            "W003"
+          ],
+          "area": 10377600.0,
+          "perimeter": 13040.0
+        },
+        {
+          "id": "R002",
+          "walls": [
+            "W003",
+            "W005",
+            "W001",
+            "W002"
+          ],
+          "area": 10377600.0,
+          "perimeter": 13040.0
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "chapter": "04-dim",
+      "ok": true,
+      "dims": 20,
+      "walls": 4,
+      "openings": 2,
+      "totals": 4,
+      "layer": "AA-DIM",
+      "style": "AA-DIM",
+      "locate": 6,
+      "thickness": 4,
+      "thickness_skipped": [],
+      "coords": 4
+    },
+    {
+      "chapter": "04-dim",
+      "ok": true,
+      "issues": [],
+      "count": 0,
+      "by_kind": {},
+      "errors": 0,
+      "scale": 100.0,
+      "warnings": [],
+      "warning_count": 0,
+      "quality": {
+        "checks": 0,
+        "corner_gap": 0
+      },
+      "corner_gap": 0
+    },
+    {
+      "chapter": "05-openings",
+      "ok": true,
+      "block": "AA_WALL_W001",
+      "handle": "131",
+      "length": 6000.0,
+      "angle_deg": 0.0,
+      "geom_handles": [
+        "125",
+        "126"
+      ],
+      "normalized": 1
+    },
+    {
+      "chapter": "05-openings",
+      "ok": true,
+      "block": "AA_WALL_W002",
+      "handle": "17C",
+      "length": 4000.0,
+      "angle_deg": 90.0000001836389,
+      "geom_handles": [
+        "170",
+        "171"
+      ],
+      "normalized": 2
+    },
+    {
+      "chapter": "05-openings",
+      "ok": true,
+      "block": "AA_WALL_W003",
+      "handle": "1F9",
+      "length": 6000.0,
+      "angle_deg": 179.99999979432002,
+      "geom_handles": [
+        "1ED",
+        "1EE"
+      ],
+      "normalized": 2
+    },
+    {
+      "chapter": "05-openings",
+      "ok": true,
+      "block": "AA_WALL_W004",
+      "handle": "276",
+      "length": 4000.0,
+      "angle_deg": -90.0000001836389,
+      "geom_handles": [
+        "26A",
+        "26B"
+      ],
+      "normalized": 3
+    },
+    {
+      "chapter": "05-openings",
+      "ok": true,
+      "block": "AA_OPENING_C001",
+      "handle": "338",
+      "width": 3000.0,
+      "pos": 3000.0,
+      "wall": "W001",
+      "frame": 60.0,
+      "no": "ZM3021",
+      "label_side": "in",
+      "hinge": 1,
+      "swing": 1,
+      "leaves": 0,
+      "doorpart": 1500.0,
+      "panels": [
+        [
+          "WINDOW",
+          1000.0
+        ],
+        [
+          "WINDOW",
+          1000.0
+        ],
+        [
+          "WINDOW",
+          1000.0
+        ]
+      ],
+      "corner": "",
+      "geom_handles": [
+        "2F4",
+        "2F5",
+        "2F6",
+        "2F7",
+        "2F8",
+        "2F9",
+        "2FA",
+        "2FB",
+        "2FC",
+        "2FD",
+        "2FE",
+        "2FF",
+        "300",
+        "301",
+        "302",
+        "303",
+        "304"
+      ]
+    },
+    {
+      "chapter": "05-openings",
+      "ok": true,
+      "block": "AA_CORNER_CW001",
+      "handle": "424",
+      "id": "CW001",
+      "kind": "CORNER_WINDOW",
+      "walls": [
+        "W001",
+        "W002"
+      ],
+      "lengths": [
+        1500.0,
+        1500.0
+      ],
+      "post": 300.0,
+      "no": "CW001",
+      "floor": 1,
+      "at": [
+        6000.0,
+        0.0
+      ],
+      "openings": [
+        {
+          "block": "AA_OPENING_CW001-A",
+          "handle": "392",
+          "width": 1500.0,
+          "pos": 5250.0,
+          "wall": "W001",
+          "frame": 60.0,
+          "no": "CW001",
+          "label_side": "in",
+          "hinge": 1,
+          "swing": 1,
+          "leaves": 0,
+          "doorpart": 750.0,
+          "panels": [
+            [
+              "WINDOW",
+              750.0
+            ],
+            [
+              "WINDOW",
+              750.0
+            ]
+          ],
+          "corner": "CW001",
+          "geom_handles": [
+            "356",
+            "357",
+            "358",
+            "359",
+            "35A",
+            "35B",
+            "35C",
+            "35D",
+            "35E",
+            "35F",
+            "360",
+            "361"
+          ]
+        },
+        {
+          "block": "AA_OPENING_CW001-B",
+          "handle": "3E8",
+          "width": 1500.0,
+          "pos": 750.0,
+          "wall": "W002",
+          "frame": 60.0,
+          "no": "CW001",
+          "label_side": "in",
+          "hinge": 1,
+          "swing": 1,
+          "leaves": 0,
+          "doorpart": 750.0,
+          "panels": [
+            [
+              "WINDOW",
+              750.0
+            ],
+            [
+              "WINDOW",
+              750.0
+            ]
+          ],
+          "corner": "CW001",
+          "geom_handles": [
+            "3AC",
+            "3AD",
+            "3AE",
+            "3AF",
+            "3B0",
+            "3B1",
+            "3B2",
+            "3B3",
+            "3B4",
+            "3B5",
+            "3B6",
+            "3B7"
+          ]
+        }
+      ],
+      "geom_handles": [
+        "402",
+        "403",
+        "404",
+        "405"
+      ]
+    },
+    {
+      "chapter": "05-openings",
+      "ok": true,
+      "components": [
+        {
+          "block": "AA_WALL_W004",
+          "handle": "2C1",
+          "at": [
+            0.0,
+            4000.0
+          ],
+          "rotation_deg": -90.0,
+          "attrs": {
+            "type": "WALL",
+            "id": "W004",
+            "thick": "240.0000",
+            "kind": "EXTERNAL",
+            "mat": "",
+            "ax1": "",
+            "ax2": "",
+            "len": "4000.0000",
+            "root": "W004",
+            "floor": "1"
+          }
+        },
+        {
+          "block": "AA_WALL_W003",
+          "handle": "2F3",
+          "at": [
+            6000.0,
+            4000.0
+          ],
+          "rotation_deg": 180.0,
+          "attrs": {
+            "type": "WALL",
+            "id": "W003",
+            "thick": "240.0000",
+            "kind": "EXTERNAL",
+            "mat": "",
+            "ax1": "",
+            "ax2": "",
+            "len": "6000.0000",
+            "root": "W003",
+            "floor": "1"
+          }
+        },
+        {
+          "block": "AA_OPENING_C001",
+          "handle": "338",
+          "at": [
+            0.0,
+            0.0
+          ],
+          "rotation_deg": 0.0,
+          "attrs": {
+            "type": "OPENING",
+            "id": "C001",
+            "kind": "COMBO",
+            "width": "3000.0000",
+            "height": "2100.0000",
+            "sill": "0.0000",
+            "wallid": "W001",
+            "pos": "3000.0000",
+            "frame": "60.0000",
+            "no": "ZM3021",
+            "labelside": "in",
+            "label_h": "180.0000",
+            "hinge": "1",
+            "swing": "1",
+            "leaves": "0",
+            "doorpart": "1500.0000",
+            "panels": "W1000;W1000;W1000"
+          }
+        },
+        {
+          "block": "AA_OPENING_CW001-A",
+          "handle": "392",
+          "at": [
+            0.0,
+            0.0
+          ],
+          "rotation_deg": 0.0,
+          "attrs": {
+            "type": "OPENING",
+            "id": "CW001-A",
+            "kind": "COMBO",
+            "width": "1500.0000",
+            "height": "1500.0000",
+            "sill": "900.0000",
+            "wallid": "W001",
+            "pos": "5250.0000",
+            "frame": "60.0000",
+            "no": "CW001",
+            "labelside": "in",
+            "label_h": "250.0000",
+            "hinge": "1",
+            "swing": "1",
+            "leaves": "0",
+            "doorpart": "750.0000",
+            "panels": "W750;W750",
+            "corner": "CW001"
+          }
+        },
+        {
+          "block": "AA_WALL_W001",
+          "handle": "3AB",
+          "at": [
+            0.0,
+            0.0
+          ],
+          "rotation_deg": 0.0,
+          "attrs": {
+            "type": "WALL",
+            "id": "W001",
+            "thick": "240.0000",
+            "kind": "EXTERNAL",
+            "mat": "",
+            "ax1": "",
+            "ax2": "",
+            "len": "6000.0000",
+            "root": "W001",
+            "floor": "1"
+          }
+        },
+        {
+          "block": "AA_OPENING_CW001-B",
+          "handle": "3E8",
+          "at": [
+            6000.0,
+            0.0
+          ],
+          "rotation_deg": 90.0,
+          "attrs": {
+            "type": "OPENING",
+            "id": "CW001-B",
+            "kind": "COMBO",
+            "width": "1500.0000",
+            "height": "1500.0000",
+            "sill": "900.0000",
+            "wallid": "W002",
+            "pos": "750.0000",
+            "frame": "60.0000",
+            "no": "CW001",
+            "labelside": "in",
+            "label_h": "250.0000",
+            "hinge": "1",
+            "swing": "1",
+            "leaves": "0",
+            "doorpart": "750.0000",
+            "panels": "W750;W750",
+            "corner": "CW001"
+          }
+        },
+        {
+          "block": "AA_WALL_W002",
+          "handle": "401",
+          "at": [
+            6000.0,
+            0.0
+          ],
+          "rotation_deg": 90.0,
+          "attrs": {
+            "type": "WALL",
+            "id": "W002",
+            "thick": "240.0000",
+            "kind": "EXTERNAL",
+            "mat": "",
+            "ax1": "",
+            "ax2": "",
+            "len": "4000.0000",
+            "root": "W002",
+            "floor": "1"
+          }
+        },
+        {
+          "block": "AA_CORNER_CW001",
+          "handle": "424",
+          "at": [
+            6000.0,
+            0.0
+          ],
+          "rotation_deg": 0.0,
+          "attrs": {
+            "type": "CORNER_WINDOW",
+            "id": "CW001",
+            "wall1": "W001",
+            "wall2": "W002",
+            "opening_a": "CW001-A",
+            "opening_b": "CW001-B",
+            "w1": "1500.0000",
+            "w2": "1500.0000",
+            "post": "300.0000",
+            "no": "CW001",
+            "floor": "1",
+            "atx": "6000.0000",
+            "aty": "0.0000"
+          }
+        }
+      ]
+    },
+    {
+      "chapter": "06-output",
+      "ok": true,
+      "block": "AA_WALL_W001",
+      "handle": "131",
+      "length": 18000.0,
+      "angle_deg": 0.0,
+      "geom_handles": [
+        "125",
+        "126"
+      ],
+      "normalized": 1
+    },
+    {
+      "chapter": "06-output",
+      "ok": true,
+      "block": "AA_WALL_W002",
+      "handle": "17C",
+      "length": 15000.0,
+      "angle_deg": 90.0000001836389,
+      "geom_handles": [
+        "170",
+        "171"
+      ],
+      "normalized": 2
+    },
+    {
+      "chapter": "06-output",
+      "ok": true,
+      "block": "AA_WALL_W003",
+      "handle": "1F9",
+      "length": 18000.0,
+      "angle_deg": 179.99999979432002,
+      "geom_handles": [
+        "1ED",
+        "1EE"
+      ],
+      "normalized": 2
+    },
+    {
+      "chapter": "06-output",
+      "ok": true,
+      "block": "AA_WALL_W004",
+      "handle": "276",
+      "length": 15000.0,
+      "angle_deg": -90.0000001836389,
+      "geom_handles": [
+        "26A",
+        "26B"
+      ],
+      "normalized": 3
+    },
+    {
+      "chapter": "06-output",
+      "ok": true,
+      "block": "AA_WALL_W005",
+      "handle": "325",
+      "length": 15000.0,
+      "angle_deg": 90.0000001836389,
+      "geom_handles": [
+        "319",
+        "31A"
+      ],
+      "normalized": 3
+    },
+    {
+      "chapter": "06-output",
+      "ok": true,
+      "block": "AA_OPENING_D001",
+      "handle": "3D9",
+      "width": 1500.0,
+      "pos": 3000.0,
+      "wall": "W001",
+      "frame": 60.0,
+      "no": "M1521",
+      "label_side": "in",
+      "hinge": 1,
+      "swing": 1,
+      "leaves": 2,
+      "doorpart": 750.0,
+      "panels": [],
+      "corner": "",
+      "geom_handles": [
+        "3AB",
+        "3AC",
+        "3AD",
+        "3AE",
+        "3AF",
+        "3B0",
+        "3B1"
+      ]
+    },
+    {
+      "chapter": "06-output",
+      "ok": true,
+      "block": "AA_OPENING_C001",
+      "handle": "427",
+      "width": 2400.0,
+      "pos": 6000.0,
+      "wall": "W003",
+      "frame": 60.0,
+      "no": "C2415",
+      "label_side": "in",
+      "hinge": 1,
+      "swing": 1,
+      "leaves": 1,
+      "doorpart": 1200.0,
+      "panels": [],
+      "corner": "",
+      "geom_handles": [
+        "3F9",
+        "3FA",
+        "3FB",
+        "3FC",
+        "3FD",
+        "3FE",
+        "3FF"
+      ]
+    },
+    {
+      "chapter": "06-output",
+      "ok": true,
+      "rings": 2,
+      "rooms": 2,
+      "created": [
+        {
+          "id": "R001",
+          "walls": [
+            "W002",
+            "W003",
+            "W005",
+            "W001"
+          ],
+          "area": 129297600.0,
+          "perimeter": 47040.0
+        },
+        {
+          "id": "R002",
+          "walls": [
+            "W004",
+            "W001",
+            "W005",
+            "W003"
+          ],
+          "area": 129297600.0,
+          "perimeter": 47040.0
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "chapter": "06-output",
+      "ok": true,
+      "dims": 10,
+      "walls": 4,
+      "openings": 2,
+      "totals": 4,
+      "layer": "AA-DIM",
+      "style": "AA-DIM",
+      "locate": 0,
+      "thickness": 0,
+      "thickness_skipped": [],
+      "coords": 0
+    },
+    {
+      "chapter": "06-output",
+      "ok": true,
+      "block": "AA_SHEET_SH001",
+      "handle": "177D",
+      "size": "A3",
+      "scale": 100.0,
+      "at": [
+        -13075.3125,
+        -7274.6875
+      ],
+      "inner": [
+        39000.0,
+        28700.0
+      ],
+      "outer_wh": [
+        42000.0,
+        29700.0
+      ],
+      "lines": 18,
+      "texts": 12,
+      "extent": [
+        -2350.625,
+        -2200.0,
+        20200.0,
+        17350.625
+      ],
+      "drawing_scale": 100.0,
+      "promoted": null,
+      "notes": [],
+      "signatures": []
+    },
+    {
+      "chapter": "06-output",
+      "ok": true,
+      "sheet": "SH001",
+      "size": "A3",
+      "scale": 100.0,
+      "placed": [
+        {
+          "item": "门窗表",
+          "id": "T001",
+          "at": [
+            15444.6875,
+            21415.3125
+          ],
+          "size": [
+            12400.0,
+            1660.0
+          ],
+          "rows": 2,
+          "shrunk": 0,
+          "truncated": 0
+        },
+        {
+          "item": "房间面积表",
+          "id": "T002",
+          "at": [
+            5646.354166666666,
+            21352.8125
+          ],
+          "size": [
+            9100.0,
+            2060.0
+          ],
+          "rows": 3,
+          "shrunk": 0,
+          "truncated": 0
+        },
+        {
+          "item": "指北针",
+          "id": "N1",
+          "at": [
+            -8775.3125,
+            20125.3125
+          ],
+          "size": [
+            2400.0,
+            2400.0
+          ]
+        }
+      ],
+      "skipped": [],
+      "occupancy_before": 0.169,
+      "occupancy_after": 0.258
+    },
+    {
+      "chapter": "06-output",
+      "ok": true,
+      "path": "C:\\Users\\19891\\Desktop\\CADcraf\\cadcraft-arch\\samples\\tour\\06_output.png",
+      "bytes": 86950,
+      "thickened": 0,
+      "skipped": "no-pillow"
+    },
+    {
+      "chapter": "06-output",
+      "ok": true,
+      "issues": [],
+      "count": 0,
+      "by_kind": {},
+      "errors": 0,
+      "scale": 100.0,
+      "warnings": [
+        {
+          "kind": "sheet_underfill",
+          "level": "warn",
+          "message": "图幅利用率仅 28.9%",
+          "detail": "24×16 网格内框命中率；建议换小图幅或重排图面",
+          "handles": []
+        }
+      ],
+      "warning_count": 1,
+      "quality": {
+        "checks": 3,
+        "occupancy": 0.289,
+        "jargon": 0,
+        "corner_gap": 0
+      },
+      "corner_gap": 0
+    }
+  ]
+}

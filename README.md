@@ -109,6 +109,26 @@ python tools/mcp_demo.py    # 纯 MCP 客户端身份画一张图，生成 sampl
 
 本插件**不依赖任何私有对象**。所有构件都是 CADCraft 原生「块参照 + 不可见属性」，几何算法全部使用公开标准（线段求交、向量几何、鞋带公式）。不读取、不复刻任何第三方插件的私有实体结构。
 
+## 教程（推荐先读）
+
+不想从头翻这份 README，直接看 [`docs/教程/`](docs/教程/README.md)：6 章主线，从"3 分钟画 4 堵墙"到"套图框、出 PNG、读 audit"。
+
+教程里的每条命令都由 [`tools/tour.py`](tools/tour.py) 实际跑过，并由 [`tests/test_tour.py`](tests/test_tour.py) 每次回归重跑——**文档不会撒谎**。
+
+```bash
+python tools/tour.py                 # 生成 samples/tour/ 下 6 张示例图 + PNG + 回读 JSON
+python tests/test_tour.py            # 只验证教程命令仍能跑通（不污染仓库）
+```
+
+| 章 | 内容 | 产物 |
+|---|---|---|
+| [01 快速开始](docs/教程/01-快速开始.md) | `new` / `wall` / `show` | `01_quickstart.dxf` |
+| [02 平面构件](docs/教程/02-平面构件.md) | 轴网 / 门窗 / 自动房间 | `02_plan.dxf` |
+| [03 竖向构件](docs/教程/03-竖向构件.md) | 电梯 / 坡道 / 阳台（M-VERT） | `03_vertical.dxf` |
+| [04 尺寸标注](docs/教程/04-尺寸标注.md) | 定位链 / 墙厚 / 墙角坐标（M-DIM） | `04_dim.dxf` |
+| [05 高级门窗](docs/教程/05-高级门窗.md) | 组合门窗 / 转角窗（M-OPEN） | `05_openings.dxf` |
+| [06 图框与出图](docs/教程/06-图框与出图.md) | 图框 / 自动排附表 / PNG / audit | `06_output.dxf` + `.png` |
+
 ## 用法
 
 ```bash
@@ -425,10 +445,11 @@ python tools/panel_server.py --root C:\Users\19891\Desktop\CADcraf --dxf D:\项�
 ```
 cadcraft-arch/
 ├── docs/     规格（业务规则 + 实现补遗）
+│   └── 教程/  6 章上手教程（命令由 tools/tour.py 实跑验证）
 ├── lisp/     几何引擎：aa_core / aa_axis / aa_wall / aa_opening / aa_room
 ├── panel/    本地 AI 纠错/确认面板（index.html / style.css / app.js）
-├── tools/    CLI 驱动：aa_lib.py（会话与校验）、aa_cmd.py（命令行）、aa_mcp.py（MCP 服务）、panel_server.py、demo.py
-├── tests/    按功能验收：axis / wall / opening / room / room_auto / room_modify / openings / dim / label / mcp / panel / corner / layers / split / merge / modify
+├── tools/    CLI 驱动：aa_lib.py（会话与校验）、aa_cmd.py（命令行）、aa_mcp.py（MCP 服务）、tour.py（教程示例）、panel_server.py、demo.py
+├── tests/    按功能验收：axis / wall / opening / room / room_auto / room_modify / openings / dim / label / mcp / panel / corner / layers / split / merge / modify / tour
 └── samples/  验收输出（dxf/png）
 ```
 
